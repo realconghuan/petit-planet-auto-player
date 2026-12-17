@@ -14,7 +14,7 @@ from tkinter import filedialog, messagebox, ttk
 import webbrowser
 
 from audio_preview import AudioPreviewPlayer, render_preview_wav
-from midi_parser import KEY_ORDER, inspect_midi_tracks, parse_midi, shape_performance
+from midi_parser import KEY_ORDER, inspect_midi_tracks, parse_midi, parse_midi_detailed, shape_performance
 from ntp_sync import NtpClock, format_clock_hms, parse_target_clock_text
 from platform_input import (
     DEFAULT_GAME_KEYWORDS,
@@ -153,6 +153,11 @@ STRINGS = {
         "updating_restart": "✓ Tải xong! Đang khởi động lại...",
         "update_err": "Lỗi cập nhật",
         "update_browser_opened": "🌐 Đã mở trang tải bản {tag} trên trình duyệt!",
+        "all_tracks_skyline": "★ Gộp tất cả track (Giai điệu chính)",
+        "transpose_label": "Chuyển tông:",
+        "transpose_auto": "Tự động ({sh})",
+        "melody_filter_opt": "Lọc giai điệu chính (bỏ hợp âm/đệm)",
+        "loaded_info_key": "Đã nạp {n} nốt · ~{dur} · Tông {sh}",
     },
     "en": {
         "title": "PetitPlanet-MidiPlayer",
@@ -248,6 +253,11 @@ STRINGS = {
         "updating_restart": "✓ Downloaded! Restarting app...",
         "update_err": "Update Error",
         "update_browser_opened": "🌐 Opened download page for {tag}!",
+        "all_tracks_skyline": "★ All Tracks (Smart Skyline)",
+        "transpose_label": "Transpose:",
+        "transpose_auto": "Auto ({sh})",
+        "melody_filter_opt": "Smart Melody Filter (strip chords/bass)",
+        "loaded_info_key": "Loaded {n} notes · ~{dur} · Shift {sh}",
     },
     "zh": {
         "title": "PetitPlanet-MidiPlayer",
@@ -343,6 +353,11 @@ STRINGS = {
         "updating_restart": "✓ 下载完成! 正在重启...",
         "update_err": "更新失败",
         "update_browser_opened": "🌐 已在浏览器打开 {tag} 下载页!",
+        "all_tracks_skyline": "★ 合并所有音轨 (智能主旋律)",
+        "transpose_label": "移调 (Transpose):",
+        "transpose_auto": "自动 ({sh})",
+        "melody_filter_opt": "智能提取主旋律 (过滤伴奏/和弦)",
+        "loaded_info_key": "已加载 {n} 音符 · ~{dur} · 移调 {sh}",
     },
     "ja": {
         "title": "PetitPlanet-MidiPlayer",
@@ -438,6 +453,11 @@ STRINGS = {
         "updating_restart": "✓ 完了! 再起動しています...",
         "update_err": "更新エラー",
         "update_browser_opened": "🌐 {tag} のダウンロードページを開きました!",
+        "all_tracks_skyline": "★ 全トラック統合 (主旋律抽出)",
+        "transpose_label": "移調 (Transpose):",
+        "transpose_auto": "自動 ({sh})",
+        "melody_filter_opt": "主旋律フィルター (伴奏・和音を除去)",
+        "loaded_info_key": "{n} 音読込 · ~{dur} · 移調 {sh}",
     },
     "ko": {
         "title": "PetitPlanet-MidiPlayer",
@@ -533,6 +553,11 @@ STRINGS = {
         "updating_restart": "✓ 완료! 앱을 재시작합니다...",
         "update_err": "업데이트 오류",
         "update_browser_opened": "🌐 브라우저에서 {tag} 다운로드 페이지를 열었습니다!",
+        "all_tracks_skyline": "★ 전체 트랙 병합 (스마트 멜로디)",
+        "transpose_label": "조바꿈 (Transpose):",
+        "transpose_auto": "자동 ({sh})",
+        "melody_filter_opt": "멜로디 필터 (반주/화음 제거)",
+        "loaded_info_key": "{n}개 음표 · ~{dur} · 조바꿈 {sh}",
     },
 }
 
@@ -852,6 +877,9 @@ class AutoPlayerApp:
         self.lang = "vi"
         self.sustain_enabled = True
         self.humanize_enabled = True
+        self.melody_only_enabled = True
+        self.transpose_override: int | None = None
+        self.detected_shift: int = 0
         self.sync_enabled = False
         self.sync_slot = "15"
         self.sync_offset_ms = 0
@@ -941,6 +969,7 @@ class AutoPlayerApp:
                         self.lang = lang
                     self.sustain_enabled = bool(data.get("sustain", True))
                     self.humanize_enabled = bool(data.get("humanize", True))
+                    self.melody_only_enabled = bool(data.get("melody_only", True))
                     self.sync_enabled = bool(data.get("sync_enabled", False))
                     slot = str(data.get("sync_slot", "15"))
                     if slot in ("15", "30", "60", "custom"):
@@ -969,6 +998,7 @@ class AutoPlayerApp:
                         "language": self.lang,
                         "sustain": self.sustain_enabled,
                         "humanize": self.humanize_enabled,
+                        "melody_only": self.melody_only_enabled,
                         "sync_enabled": self.sync_enabled,
                         "sync_slot": self.sync_slot,
                         "sync_offset_ms": self.sync_offset_ms,
@@ -1712,6 +1742,82 @@ class AutoPlayerApp:
         self.track_combo.pack(side="right", fill="x", expand=True, padx=(8, 0))
         self.track_combo.bind("<<ComboboxSelected>>", lambda _e: self._reload_current_file())
 
+        # 4b. Transpose (Key Shift) & Smart Melody Filter
+        trp_row = tk.Frame(self.adv_frame, bg=card_bg)
+        trp_row.pack(fill="x", pady=(4, 2))
+
+        self.transpose_label = tk.Label(
+            trp_row,
+            text=self._t("transpose_label"),
+            bg=card_bg,
+            fg=muted,
+            font=("Segoe UI", 9),
+        )
+        self.transpose_label.pack(side="left")
+
+        self.transpose_plus_btn = CuteButton(
+            trp_row,
+            text="+1",
+            command=lambda: self._nudge_transpose(1),
+            bg_color=THEME["card_inner"],
+            hover_color=THEME["gold_hover"],
+            fg_color=ink,
+            border_color=THEME["border"],
+            parent_bg=card_bg,
+            width=32,
+            height=24,
+            radius=12,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.transpose_plus_btn.pack(side="right")
+
+        self.transpose_minus_btn = CuteButton(
+            trp_row,
+            text="-1",
+            command=lambda: self._nudge_transpose(-1),
+            bg_color=THEME["card_inner"],
+            hover_color=THEME["gold_hover"],
+            fg_color=ink,
+            border_color=THEME["border"],
+            parent_bg=card_bg,
+            width=32,
+            height=24,
+            radius=12,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.transpose_minus_btn.pack(side="right", padx=(4, 4))
+
+        self._transpose_choices: list[int | None] = [None] + list(range(-6, 6))
+        self.transpose_var = tk.StringVar()
+        self.transpose_combo = ttk.Combobox(
+            trp_row,
+            textvariable=self.transpose_var,
+            state="readonly",
+            style="Cute.TCombobox",
+            width=13,
+        )
+        self.transpose_combo.pack(side="right", fill="x", expand=True, padx=(8, 0))
+        self.transpose_combo.bind("<<ComboboxSelected>>", self._on_transpose_select)
+        self._refresh_transpose_combo()
+
+        self.melody_only_var = tk.BooleanVar(value=self.melody_only_enabled)
+        self.melody_only_cb = tk.Checkbutton(
+            self.adv_frame,
+            text=self._t("melody_filter_opt"),
+            variable=self.melody_only_var,
+            command=self._on_melody_filter_change,
+            bg=card_bg,
+            fg=ink,
+            selectcolor=THEME["card_inner"],
+            activebackground=card_bg,
+            activeforeground=ink,
+            font=("Segoe UI", 8),
+            cursor="hand2",
+            bd=0,
+            highlightthickness=0,
+        )
+        self.melody_only_cb.pack(anchor="w", pady=(2, 2))
+
         # 5. Auto-Focus Game Window
         af_frame = tk.Frame(self.adv_frame, bg=card_bg)
         af_frame.pack(fill="x", pady=(4, 2))
@@ -1835,7 +1941,8 @@ class AutoPlayerApp:
             self.track_var.set(self._t("no_midi"))
         elif self.notes:
             dur = self.notes[-1][0]
-            self.info_label.config(text=self._t("loaded_info", n=len(self.notes), dur=self._fmt_time(dur)))
+            sh_txt = f"{self.detected_shift:+d}"
+            self.info_label.config(text=self._t("loaded_info_key", n=len(self.notes), dur=self._fmt_time(dur), sh=sh_txt))
         else:
             self.info_label.config(text=self._t("no_notes"))
 
@@ -1866,6 +1973,15 @@ class AutoPlayerApp:
         self.humanize_cb.config(text=self._t("humanize_opt"))
         self.delay_label.config(text=self._t("delay"))
         self.track_label.config(text=self._t("midi_track"))
+        if self.tracks and len(self.tracks) > 1 and self.tracks[0]["index"] == -1:
+            sel_cur = self.track_combo.current()
+            self.tracks[0]["label"] = self._t("all_tracks_skyline")
+            self.track_combo["values"] = [t["label"] for t in self.tracks]
+            if 0 <= sel_cur < len(self.tracks):
+                self.track_combo.current(sel_cur)
+        self.transpose_label.config(text=self._t("transpose_label"))
+        self._refresh_transpose_combo()
+        self.melody_only_cb.config(text=self._t("melody_filter_opt"))
         self.auto_focus_cb.config(text=self._t("auto_focus_opt"))
         self.game_window_label.config(text=self._t("game_window_label"))
         self.admin_label.config(text=self._t("admin_ok" if is_admin() else "admin_warn"))
@@ -2223,15 +2339,36 @@ class AutoPlayerApp:
         self.file_label.config(text=name, fg=THEME["ink"])
 
         try:
-            self.tracks = inspect_midi_tracks(path)
-            if not self.tracks:
+            raw_tracks = inspect_midi_tracks(path)
+            if not raw_tracks:
                 messagebox.showwarning(self._t("notice"), self._t("empty_midi"))
                 return
+            best_raw_i = max(
+                range(len(raw_tracks)),
+                key=lambda i: raw_tracks[i].get("lead_score", raw_tracks[i]["avg_pitch"]),
+            )
+            if len(raw_tracks) >= 2:
+                self.tracks = [{
+                    "index": -1,
+                    "name": "",
+                    "label": self._t("all_tracks_skyline"),
+                    "note_count": sum(t["note_count"] for t in raw_tracks),
+                    "avg_pitch": raw_tracks[best_raw_i]["avg_pitch"],
+                    "lead_score": raw_tracks[best_raw_i].get("lead_score", 0.0),
+                }] + raw_tracks
+                best_i = best_raw_i + 1
+            else:
+                self.tracks = raw_tracks
+                best_i = best_raw_i
+
             labels = [t["label"] for t in self.tracks]
             self.track_combo.config(state="readonly")
             self.track_combo["values"] = labels
-            best_i = max(range(len(self.tracks)), key=lambda i: self.tracks[i]["avg_pitch"])
             self.track_combo.current(best_i)
+            # Reset to Auto transpose when loading a new song
+            self.transpose_override = None
+            self.detected_shift = 0
+            self._refresh_transpose_combo()
         except Exception as e:
             messagebox.showerror(self._t("err_read"), str(e))
             return
@@ -2257,6 +2394,42 @@ class AutoPlayerApp:
         if self.is_previewing:
             self.stop_preview()
 
+    def _refresh_transpose_combo(self) -> None:
+        auto_lbl = self._t("transpose_auto", sh=f"{self.detected_shift:+d}")
+        vals = [auto_lbl] + [f"{sh:+d}" for sh in range(-6, 6)]
+        self.transpose_combo["values"] = vals
+        if self.transpose_override is None:
+            self.transpose_combo.current(0)
+        else:
+            idx = self._transpose_choices.index(self.transpose_override) if self.transpose_override in self._transpose_choices else 0
+            self.transpose_combo.current(idx)
+
+    def _on_transpose_select(self, _event=None) -> None:
+        idx = self.transpose_combo.current()
+        if 0 <= idx < len(self._transpose_choices):
+            self.transpose_override = self._transpose_choices[idx]
+            if self.file_path:
+                self._reload_current_file()
+
+    def _nudge_transpose(self, delta: int) -> None:
+        base = self.detected_shift if self.transpose_override is None else self.transpose_override
+        new_sh = base + delta
+        # Wrap cleanly within [-6, +5] (12 semitones)
+        while new_sh > 5:
+            new_sh -= 12
+        while new_sh < -6:
+            new_sh += 12
+        self.transpose_override = new_sh
+        self._refresh_transpose_combo()
+        if self.file_path:
+            self._reload_current_file()
+
+    def _on_melody_filter_change(self) -> None:
+        self.melody_only_enabled = bool(self.melody_only_var.get())
+        self._save_config()
+        if self.file_path:
+            self._reload_current_file()
+
     def _reload_current_file(self) -> None:
         if not self.file_path:
             return
@@ -2265,12 +2438,14 @@ class AutoPlayerApp:
             sel = self.track_combo.current()
             t_idx = self.tracks[sel]["index"] if 0 <= sel < len(self.tracks) else None
             preserve_timing = bool(self.sync_enabled and self.sync_duet_timing)
-            self.notes = parse_midi(
+            self.notes, self.detected_shift = parse_midi_detailed(
                 self.file_path,
                 track_index=t_idx,
-                melody_only=True,
+                melody_only=self.melody_only_enabled,
+                transpose_override=self.transpose_override,
                 preserve_song_timing=preserve_timing,
             )
+            self._refresh_transpose_combo()
 
             if not self.notes:
                 self.preview_btn.pack_forget()
@@ -2282,7 +2457,8 @@ class AutoPlayerApp:
                 self.preview_btn.pack(side="right", padx=(6, 0))
             self.play_btn.set_enabled(True)
             dur = self.notes[-1][0]
-            self.info_label.config(text=self._t("loaded_info", n=len(self.notes), dur=self._fmt_time(dur)))
+            sh_txt = f"{self.detected_shift:+d}"
+            self.info_label.config(text=self._t("loaded_info_key", n=len(self.notes), dur=self._fmt_time(dur), sh=sh_txt))
             self._apply_status(self._t("ready_loaded"), "", "idle")
             self.progress.set(0)
         except Exception as e:
