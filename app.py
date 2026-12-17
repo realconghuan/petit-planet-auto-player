@@ -3,6 +3,7 @@ Lightweight Auto-Play Music Tool for 7-note in-game instruments (A S D F J K L).
 Pure Python standard library (tkinter + ctypes). No pip installs required.
 """
 
+import ctypes
 import json
 import os
 import sys
@@ -13,6 +14,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from audio_preview import AudioPreviewPlayer, render_preview_wav
 from midi_parser import KEY_ORDER, inspect_midi_tracks, parse_midi, shape_performance
+from ntp_sync import NtpClock, format_clock_hms, parse_target_clock_text
 from platform_input import (
     VK_ESCAPE,
     VK_F9,
@@ -106,6 +108,27 @@ STRINGS = {
         "countdown": "Click vào game ngay! Bắt đầu sau {sec}s...",
         "finished": "✓ Đã phát xong bài! ♪",
         "hitting": "♪ Đang gõ: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
+        "sync_closed": "🤝 Sync (2+ người)  ▸",
+        "sync_open": "🤝 Sync (2+ người)  ▾",
+        "sync_on_closed": "🤝 Sync: BẬT  ▸",
+        "sync_on_open": "🤝 Sync: BẬT  ▾",
+        "sync_enable": "Đồng bộ giờ Internet (NTP)",
+        "sync_status_idle": "Chưa đồng bộ NTP",
+        "sync_status_syncing": "⏳ Đang lấy giờ...",
+        "sync_status_ok": "✓ NTP ±{ms}ms",
+        "sync_status_err": "⚠ Offline (giờ máy)",
+        "sync_slot_label": "Mốc giờ:",
+        "sync_slot_15": "Mỗi 15s (:00/:15/:30/:45)",
+        "sync_slot_30": "Mỗi 30s (:00/:30)",
+        "sync_slot_60": "Mỗi 60s (:00)",
+        "sync_slot_custom": "Tự nhập (MM:SS)",
+        "sync_offset_label": "Bù ping (ms):",
+        "sync_duet_opt": "Giữ nhịp & tông chung cho nhiều track (Duet)",
+        "sync_hint": "ℹ Bật Sync sẽ tự tắt Humanize để tránh trôi nhịp. Cả 2 bấm F9 trước mốc giờ!",
+        "sync_waiting": "🤝 Chờ {target} — Click vào game!",
+        "sync_syncing_wait": "⏳ Đang đồng bộ giờ NTP...",
+        "sync_bad_time": "⚠ Giờ không hợp lệ! Nhập MM:SS hoặc HH:MM:SS.",
+        "sync_intro_wait": "♪ Chờ vào track (Intro)...",
     },
     "en": {
         "title": "PetitPlanet-MidiPlayer",
@@ -167,6 +190,27 @@ STRINGS = {
         "countdown": "Click into game now! Starting in {sec}s...",
         "finished": "✓ Finished playing! ♪",
         "hitting": "♪ Playing: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
+        "sync_closed": "🤝 Sync (Duet)  ▸",
+        "sync_open": "🤝 Sync (Duet)  ▾",
+        "sync_on_closed": "🤝 Sync: ON  ▸",
+        "sync_on_open": "🤝 Sync: ON  ▾",
+        "sync_enable": "Internet Clock Sync (NTP)",
+        "sync_status_idle": "NTP not synced",
+        "sync_status_syncing": "⏳ Syncing NTP...",
+        "sync_status_ok": "✓ NTP ±{ms}ms",
+        "sync_status_err": "⚠ Offline (local)",
+        "sync_slot_label": "Start slot:",
+        "sync_slot_15": "Every 15s (:00/:15/:30/:45)",
+        "sync_slot_30": "Every 30s (:00/:30)",
+        "sync_slot_60": "Every 60s (:00)",
+        "sync_slot_custom": "Custom (MM:SS)",
+        "sync_offset_label": "Ping offset (ms):",
+        "sync_duet_opt": "Shared timing & key across tracks (Duet)",
+        "sync_hint": "ℹ Sync auto-disables Humanize to prevent drift. Both press F9 before target time!",
+        "sync_waiting": "🤝 Waiting {target} — Click game!",
+        "sync_syncing_wait": "⏳ Syncing NTP clock...",
+        "sync_bad_time": "⚠ Invalid time! Enter MM:SS or HH:MM:SS.",
+        "sync_intro_wait": "♪ Waiting for track intro...",
     },
     "zh": {
         "title": "PetitPlanet-MidiPlayer",
@@ -228,6 +272,27 @@ STRINGS = {
         "countdown": "请立即点击游戏窗口! {sec} 秒后开始...",
         "finished": "✓ 演奏完成! ♪",
         "hitting": "♪ 演奏: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
+        "sync_closed": "🤝 同步合奏  ▸",
+        "sync_open": "🤝 同步合奏  ▾",
+        "sync_on_closed": "🤝 同步: 开  ▸",
+        "sync_on_open": "🤝 同步: 开  ▾",
+        "sync_enable": "启用网络时钟同步 (NTP)",
+        "sync_status_idle": "未同步 NTP",
+        "sync_status_syncing": "⏳ 同步中...",
+        "sync_status_ok": "✓ NTP ±{ms}ms",
+        "sync_status_err": "⚠ 离线 (本地时钟)",
+        "sync_slot_label": "开始时间:",
+        "sync_slot_15": "每 15 秒 (:00/:15/:30/:45)",
+        "sync_slot_30": "每 30 秒 (:00/:30)",
+        "sync_slot_60": "每 60 秒 (:00)",
+        "sync_slot_custom": "自定义 (MM:SS)",
+        "sync_offset_label": "延迟补偿 (ms):",
+        "sync_duet_opt": "多音轨保持统一节奏与调性 (合奏)",
+        "sync_hint": "ℹ 同步模式会自动关闭人性化以防跑拍。双方在目标时间前按 F9 即可!",
+        "sync_waiting": "🤝 等待 {target} — 点击游戏窗口!",
+        "sync_syncing_wait": "⏳ 正在同步 NTP 时钟...",
+        "sync_bad_time": "⚠ 时间格式无效! 请输入 MM:SS 或 HH:MM:SS。",
+        "sync_intro_wait": "♪ 等待前奏入拍...",
     },
     "ja": {
         "title": "PetitPlanet-MidiPlayer",
@@ -289,6 +354,27 @@ STRINGS = {
         "countdown": "今すぐゲームをクリック! {sec} 秒後に開始...",
         "finished": "✓ 演奏完了! ♪",
         "hitting": "♪ 演奏中: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
+        "sync_closed": "🤝 同期合奏  ▸",
+        "sync_open": "🤝 同期合奏  ▾",
+        "sync_on_closed": "🤝 同期: ON  ▸",
+        "sync_on_open": "🤝 同期: ON  ▾",
+        "sync_enable": "ネット時刻同期 (NTP)",
+        "sync_status_idle": "NTP 未同期",
+        "sync_status_syncing": "⏳ 同期中...",
+        "sync_status_ok": "✓ NTP ±{ms}ms",
+        "sync_status_err": "⚠ オフライン",
+        "sync_slot_label": "開始時刻:",
+        "sync_slot_15": "15秒ごと (:00/:15/:30/:45)",
+        "sync_slot_30": "30秒ごと (:00/:30)",
+        "sync_slot_60": "60秒ごと (:00)",
+        "sync_slot_custom": "指定時刻 (MM:SS)",
+        "sync_offset_label": "遅延補正 (ms):",
+        "sync_duet_opt": "複数トラックで共通テンポ・キーを維持 (合奏)",
+        "sync_hint": "ℹ 同期時はズレ防止のためヒューマナイズ無効。2人とも開始時刻前に F9!",
+        "sync_waiting": "🤝 {target} 待機中 — ゲームをクリック!",
+        "sync_syncing_wait": "⏳ NTP 時刻を同期中...",
+        "sync_bad_time": "⚠ 時刻が無効です! MM:SS または HH:MM:SS で入力。",
+        "sync_intro_wait": "♪ イントロ待機中...",
     },
     "ko": {
         "title": "PetitPlanet-MidiPlayer",
@@ -350,6 +436,27 @@ STRINGS = {
         "countdown": "지금 게임 창을 클릭하세요! {sec}초 후 시작...",
         "finished": "✓ 연주 완료! ♪",
         "hitting": "♪ 연주 중: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
+        "sync_closed": "🤝 합주 동기화  ▸",
+        "sync_open": "🤝 합주 동기화  ▾",
+        "sync_on_closed": "🤝 동기화: ON  ▸",
+        "sync_on_open": "🤝 동기화: ON  ▾",
+        "sync_enable": "인터넷 시계 동기화 (NTP)",
+        "sync_status_idle": "NTP 미동기화",
+        "sync_status_syncing": "⏳ 동기화 중...",
+        "sync_status_ok": "✓ NTP ±{ms}ms",
+        "sync_status_err": "⚠ 오프라인",
+        "sync_slot_label": "시작 시각:",
+        "sync_slot_15": "15초마다 (:00/:15/:30/:45)",
+        "sync_slot_30": "30초마다 (:00/:30)",
+        "sync_slot_60": "60초마다 (:00)",
+        "sync_slot_custom": "직접 입력 (MM:SS)",
+        "sync_offset_label": "핑 보정 (ms):",
+        "sync_duet_opt": "멀티 트랙 공통 타이밍·키 유지 (합주)",
+        "sync_hint": "ℹ 동기화 시 박자 밀림 방지를 위해 휴머나이즈 자동 해제. 목표 시각 전 F9!",
+        "sync_waiting": "🤝 {target} 대기 중 — 게임 클릭!",
+        "sync_syncing_wait": "⏳ NTP 시계 동기화 중...",
+        "sync_bad_time": "⚠ 잘못된 시각! MM:SS 또는 HH:MM:SS 로 입력.",
+        "sync_intro_wait": "♪ 인트로 대기 중...",
     },
 }
 
@@ -669,8 +776,17 @@ class AutoPlayerApp:
         self.lang = "vi"
         self.sustain_enabled = True
         self.humanize_enabled = True
+        self.sync_enabled = False
+        self.sync_slot = "15"
+        self.sync_offset_ms = 0
+        self.sync_duet_timing = True
         self.click_positions: dict[str, list[int]] = self._load_config()
         self.root.title(self._t("title"))
+
+        self.ntp_clock = NtpClock()
+        self._sync_clock_job: str | None = None
+        self.sync_open = False
+        self.is_waiting_sync = False
 
         self.is_playing = False
         self.is_paused = False
@@ -689,6 +805,8 @@ class AutoPlayerApp:
 
         self._build_ui()
         self._fit_window()
+        if self.sync_enabled:
+            self._trigger_ntp_sync()
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self._poll_hotkeys()
 
@@ -710,6 +828,13 @@ class AutoPlayerApp:
     def _on_close(self) -> None:
         self.stop_flag = True
         self.is_playing = False
+        self.is_waiting_sync = False
+        if self._sync_clock_job is not None:
+            try:
+                self.root.after_cancel(self._sync_clock_job)
+            except Exception:
+                pass
+            self._sync_clock_job = None
         self.stop_preview()
         self.root.destroy()
 
@@ -733,6 +858,15 @@ class AutoPlayerApp:
                         self.lang = lang
                     self.sustain_enabled = bool(data.get("sustain", True))
                     self.humanize_enabled = bool(data.get("humanize", True))
+                    self.sync_enabled = bool(data.get("sync_enabled", False))
+                    slot = str(data.get("sync_slot", "15"))
+                    if slot in ("15", "30", "60", "custom"):
+                        self.sync_slot = slot
+                    try:
+                        self.sync_offset_ms = max(-500, min(500, int(data.get("sync_offset_ms", 0))))
+                    except (TypeError, ValueError):
+                        self.sync_offset_ms = 0
+                    self.sync_duet_timing = bool(data.get("sync_duet_timing", True))
                     return data.get("click_positions", {})
             except Exception:
                 pass
@@ -748,6 +882,10 @@ class AutoPlayerApp:
                         "language": self.lang,
                         "sustain": self.sustain_enabled,
                         "humanize": self.humanize_enabled,
+                        "sync_enabled": self.sync_enabled,
+                        "sync_slot": self.sync_slot,
+                        "sync_offset_ms": self.sync_offset_ms,
+                        "sync_duet_timing": self.sync_duet_timing,
                     },
                     f,
                     indent=2,
@@ -970,9 +1108,27 @@ class AutoPlayerApp:
         )
         self.timer_label.pack(side="right", padx=(8, 0))
 
-        # ── Collapsible Advanced Toggle ─────────────────────────────────────
+        # ── Collapsible Toggles: Sync (Duet) & Advanced ─────────────────────
+        toggles_row = tk.Frame(self.root, bg=bg)
+        toggles_row.pack(fill="x", padx=16, pady=(0, 10))
+
+        self.sync_toggle_btn = CuteButton(
+            toggles_row,
+            text=self._sync_toggle_text(),
+            command=self._toggle_sync_panel,
+            bg_color=THEME["gold"] if self.sync_enabled else THEME["card"],
+            hover_color=THEME["gold_hover"] if self.sync_enabled else THEME["border"],
+            fg_color=THEME["gold_text"] if self.sync_enabled else ink,
+            border_color=THEME["gold"] if self.sync_enabled else THEME["border"],
+            parent_bg=bg,
+            height=32,
+            radius=16,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.sync_toggle_btn.pack(side="left", fill="x", expand=True, padx=(0, 6))
+
         self.adv_toggle_btn = CuteButton(
-            self.root,
+            toggles_row,
             text=self._t("adv_closed"),
             command=self._toggle_advanced,
             bg_color=THEME["card"],
@@ -984,7 +1140,254 @@ class AutoPlayerApp:
             radius=16,
             font=("Segoe UI", 8, "bold"),
         )
-        self.adv_toggle_btn.pack(fill="x", padx=16, pady=(0, 10))
+        self.adv_toggle_btn.pack(side="right", fill="x", expand=True, padx=(6, 0))
+
+        # ── Collapsible Sync Container (Hidden by default) ──────────────────
+        self.sync_frame = CuteCard(self.root, bg=card_bg, padx=12, pady=10)
+
+        # Row 1: Enable NTP Sync + Live Internet Clock + Re-sync button
+        sync_top = tk.Frame(self.sync_frame, bg=card_bg)
+        sync_top.pack(fill="x")
+
+        self.sync_enable_var = tk.BooleanVar(value=self.sync_enabled)
+        self.sync_enable_cb = tk.Checkbutton(
+            sync_top,
+            text=self._t("sync_enable"),
+            variable=self.sync_enable_var,
+            command=self._on_sync_toggle_enable,
+            bg=card_bg,
+            fg=ink,
+            selectcolor=THEME["card_inner"],
+            activebackground=card_bg,
+            activeforeground=ink,
+            font=("Segoe UI", 9, "bold"),
+            cursor="hand2",
+            bd=0,
+            highlightthickness=0,
+        )
+        self.sync_enable_cb.pack(side="left")
+
+        self.ntp_resync_btn = CuteButton(
+            sync_top,
+            text="↻",
+            command=self._trigger_ntp_sync,
+            bg_color=THEME["card_inner"],
+            hover_color=THEME["gold_hover"],
+            fg_color=ink,
+            border_color=THEME["border"],
+            parent_bg=card_bg,
+            width=28,
+            height=24,
+            radius=12,
+            font=("Segoe UI", 9, "bold"),
+        )
+        self.ntp_resync_btn.pack(side="right")
+
+        # Row 1b: Live Clock + NTP accuracy badge
+        sync_clk_row = tk.Frame(self.sync_frame, bg=THEME["card_inner"], padx=8, pady=4,
+                                highlightbackground=THEME["border"], highlightthickness=1)
+        sync_clk_row.pack(fill="x", pady=(6, 6))
+
+        self.sync_clock_label = tk.Label(
+            sync_clk_row,
+            text="🕒 --:--:--",
+            bg=THEME["card_inner"],
+            fg=ink,
+            font=("Consolas", 10, "bold"),
+        )
+        self.sync_clock_label.pack(side="left")
+
+        self.sync_ntp_status_label = tk.Label(
+            sync_clk_row,
+            text=self._t("sync_status_idle"),
+            bg=THEME["card_inner"],
+            fg=muted,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.sync_ntp_status_label.pack(side="right")
+
+        # Row 2: Start Slot selector + Next target preview / Custom time entry
+        slot_row = tk.Frame(self.sync_frame, bg=card_bg)
+        slot_row.pack(fill="x", pady=(2, 4))
+
+        self.sync_slot_label = tk.Label(
+            slot_row,
+            text=self._t("sync_slot_label"),
+            bg=card_bg,
+            fg=muted,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.sync_slot_label.pack(side="left")
+
+        self._slot_keys = ["15", "30", "60", "custom"]
+        self.sync_slot_var = tk.StringVar()
+        self.sync_slot_combo = ttk.Combobox(
+            slot_row,
+            textvariable=self.sync_slot_var,
+            state="readonly",
+            style="Cute.TCombobox",
+            width=21,
+        )
+        self.sync_slot_combo.pack(side="left", padx=(6, 6), fill="x", expand=True)
+        self.sync_slot_combo.bind("<<ComboboxSelected>>", self._on_sync_slot_change)
+
+        self.sync_target_preview = tk.Label(
+            slot_row,
+            text="→ --:--:--",
+            bg=card_bg,
+            fg=THEME["gold_text"],
+            font=("Consolas", 9, "bold"),
+        )
+        self.sync_target_preview.pack(side="right")
+
+        # Custom target entry row (shown only when "custom" slot is chosen)
+        self.sync_custom_row = tk.Frame(self.sync_frame, bg=card_bg)
+        self.sync_custom_var = tk.StringVar(value="")
+        self.sync_custom_entry = tk.Entry(
+            self.sync_custom_row,
+            textvariable=self.sync_custom_var,
+            width=10,
+            bg=THEME["card_inner"],
+            fg=ink,
+            relief="flat",
+            justify="center",
+            font=("Consolas", 10, "bold"),
+            highlightbackground=THEME["border"],
+            highlightthickness=1,
+        )
+        self.sync_custom_entry.pack(side="left")
+
+        self.sync_custom_minus_btn = CuteButton(
+            self.sync_custom_row,
+            text="-15s",
+            command=lambda: self._nudge_custom_time(-15),
+            bg_color=THEME["card_inner"],
+            hover_color=THEME["gold_hover"],
+            fg_color=ink,
+            border_color=THEME["border"],
+            parent_bg=card_bg,
+            width=46,
+            height=24,
+            radius=12,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.sync_custom_minus_btn.pack(side="left", padx=(6, 4))
+
+        self.sync_custom_plus_btn = CuteButton(
+            self.sync_custom_row,
+            text="+15s",
+            command=lambda: self._nudge_custom_time(15),
+            bg_color=THEME["card_inner"],
+            hover_color=THEME["gold_hover"],
+            fg_color=ink,
+            border_color=THEME["border"],
+            parent_bg=card_bg,
+            width=46,
+            height=24,
+            radius=12,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.sync_custom_plus_btn.pack(side="left")
+
+        # Row 3: Ping Offset (ms) with live -20 / +20 nudge buttons
+        off_row = tk.Frame(self.sync_frame, bg=card_bg)
+        off_row.pack(fill="x", pady=(4, 4))
+
+        self.sync_offset_label = tk.Label(
+            off_row,
+            text=self._t("sync_offset_label"),
+            bg=card_bg,
+            fg=muted,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.sync_offset_label.pack(side="left")
+
+        self.sync_offset_plus = CuteButton(
+            off_row,
+            text="+20",
+            command=lambda: self._nudge_offset(20),
+            bg_color=THEME["card_inner"],
+            hover_color=THEME["gold_hover"],
+            fg_color=ink,
+            border_color=THEME["border"],
+            parent_bg=card_bg,
+            width=40,
+            height=24,
+            radius=12,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.sync_offset_plus.pack(side="right")
+
+        self.sync_offset_var = tk.IntVar(value=self.sync_offset_ms)
+        self.sync_offset_spin = tk.Spinbox(
+            off_row,
+            from_=-500,
+            to=500,
+            increment=10,
+            textvariable=self.sync_offset_var,
+            command=self._on_offset_change,
+            width=5,
+            bg=THEME["card_inner"],
+            fg=ink,
+            buttonbackground=THEME["border"],
+            relief="flat",
+            justify="center",
+            font=("Segoe UI", 9, "bold"),
+        )
+        self.sync_offset_spin.pack(side="right", padx=(4, 4))
+        self.sync_offset_spin.bind("<FocusOut>", lambda _e: self._on_offset_change())
+        self.sync_offset_spin.bind("<Return>", lambda _e: self._on_offset_change())
+        self.sync_offset_spin.bind("<KeyRelease>", lambda _e: self._sync_offset_from_var())
+
+        self.sync_offset_minus = CuteButton(
+            off_row,
+            text="-20",
+            command=lambda: self._nudge_offset(-20),
+            bg_color=THEME["card_inner"],
+            hover_color=THEME["gold_hover"],
+            fg_color=ink,
+            border_color=THEME["border"],
+            parent_bg=card_bg,
+            width=40,
+            height=24,
+            radius=12,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.sync_offset_minus.pack(side="right")
+
+        # Row 4: Duet multi-track shared timing checkbox + subtle hint
+        self.sync_duet_var = tk.BooleanVar(value=self.sync_duet_timing)
+        self.sync_duet_cb = tk.Checkbutton(
+            self.sync_frame,
+            text=self._t("sync_duet_opt"),
+            variable=self.sync_duet_var,
+            command=self._on_sync_duet_change,
+            bg=card_bg,
+            fg=ink,
+            selectcolor=THEME["card_inner"],
+            activebackground=card_bg,
+            activeforeground=ink,
+            font=("Segoe UI", 8),
+            cursor="hand2",
+            bd=0,
+            highlightthickness=0,
+        )
+        self.sync_duet_cb.pack(anchor="w", pady=(2, 2))
+
+        self.sync_hint_label = tk.Label(
+            self.sync_frame,
+            text=self._t("sync_hint"),
+            bg=card_bg,
+            fg=muted,
+            font=("Segoe UI", 7),
+            anchor="w",
+            justify="left",
+            wraplength=350,
+        )
+        self.sync_hint_label.pack(fill="x", pady=(2, 0))
+
+        self._refresh_sync_slot_labels()
+        self._update_sync_custom_visibility()
 
         # ── Collapsible Advanced Container (Hidden by default) ──────────────
         self.adv_frame = CuteCard(self.root, bg=card_bg, padx=12, pady=10)
@@ -1227,7 +1630,16 @@ class AutoPlayerApp:
         else:
             self.play_btn.set_text(self._t("play_btn"))
         self.stop_btn.set_text(self._t("stop_btn"))
+        self._refresh_sync_toggle_style()
         self.adv_toggle_btn.set_text(self._t("adv_open" if self.advanced_open else "adv_closed"))
+
+        self.sync_enable_cb.config(text=self._t("sync_enable"))
+        self.sync_slot_label.config(text=self._t("sync_slot_label"))
+        self._refresh_sync_slot_labels()
+        self.sync_offset_label.config(text=self._t("sync_offset_label"))
+        self.sync_duet_cb.config(text=self._t("sync_duet_opt"))
+        self.sync_hint_label.config(text=self._t("sync_hint"))
+        self._update_ntp_status_label()
 
         self.mode_title_label.config(text=self._t("play_mode"))
         self.mode_key_rb.config(text=self._t("mode_key"))
@@ -1255,15 +1667,168 @@ class AutoPlayerApp:
             self.pin_btn.set_colors(THEME["card"], THEME["border"], THEME["muted"])
             self.pin_btn.set_text(self._t("pin_off"))
 
+    def _sync_toggle_text(self) -> str:
+        if self.sync_enabled:
+            return self._t("sync_on_open" if self.sync_open else "sync_on_closed")
+        return self._t("sync_open" if self.sync_open else "sync_closed")
+
+    def _refresh_sync_toggle_style(self) -> None:
+        self.sync_toggle_btn.set_text(self._sync_toggle_text())
+        if self.sync_enabled:
+            self.sync_toggle_btn._border_color = THEME["gold"]
+            self.sync_toggle_btn.set_colors(THEME["gold"], THEME["gold_hover"], THEME["gold_text"])
+        else:
+            self.sync_toggle_btn._border_color = THEME["border"]
+            self.sync_toggle_btn.set_colors(THEME["card"], THEME["border"], THEME["ink"])
+
+    def _repack_panels(self) -> None:
+        self.sync_frame.pack_forget()
+        self.adv_frame.pack_forget()
+        if self.sync_open:
+            self.sync_frame.pack(fill="x", padx=16, pady=(0, 10 if self.advanced_open else 14))
+        if self.advanced_open:
+            self.adv_frame.pack(fill="x", padx=16, pady=(0, 14))
+        self._fit_window()
+
+    def _toggle_sync_panel(self) -> None:
+        self.sync_open = not self.sync_open
+        self._refresh_sync_toggle_style()
+        self._repack_panels()
+        if self.sync_open:
+            if not self.ntp_clock.is_synced and not self.ntp_clock.is_syncing:
+                self._trigger_ntp_sync()
+            self._tick_sync_clock()
+        elif self._sync_clock_job is not None:
+            try:
+                self.root.after_cancel(self._sync_clock_job)
+            except Exception:
+                pass
+            self._sync_clock_job = None
+
+    def _on_sync_toggle_enable(self) -> None:
+        self.sync_enabled = bool(self.sync_enable_var.get())
+        self._save_config()
+        self._refresh_sync_toggle_style()
+        if self.sync_enabled and not self.ntp_clock.is_synced and not self.ntp_clock.is_syncing:
+            self._trigger_ntp_sync()
+        if self.file_path and not self.is_playing:
+            self._reload_current_file()
+
+    def _refresh_sync_slot_labels(self) -> None:
+        labels = [
+            self._t("sync_slot_15"),
+            self._t("sync_slot_30"),
+            self._t("sync_slot_60"),
+            self._t("sync_slot_custom"),
+        ]
+        self.sync_slot_combo["values"] = labels
+        idx = self._slot_keys.index(self.sync_slot) if self.sync_slot in self._slot_keys else 0
+        self.sync_slot_combo.current(idx)
+
+    def _update_sync_custom_visibility(self) -> None:
+        if self.sync_slot == "custom":
+            if not self.sync_custom_var.get().strip():
+                suggested = self.ntp_clock.next_slot(30, min_lead_sec=10.0)
+                self.sync_custom_var.set(format_clock_hms(suggested))
+            self.sync_target_preview.pack_forget()
+            if not self.sync_custom_row.winfo_ismapped():
+                self.sync_custom_row.pack(fill="x", pady=(2, 4), after=self.sync_slot_combo.master)
+        else:
+            self.sync_custom_row.pack_forget()
+            if not self.sync_target_preview.winfo_ismapped():
+                self.sync_target_preview.pack(side="right")
+        if self.sync_open:
+            self._fit_window()
+
+    def _on_sync_slot_change(self, _event=None) -> None:
+        idx = self.sync_slot_combo.current()
+        if 0 <= idx < len(self._slot_keys):
+            self.sync_slot = self._slot_keys[idx]
+            self._save_config()
+            self._update_sync_custom_visibility()
+
+    def _nudge_custom_time(self, delta_sec: int) -> None:
+        now_ts = self.ntp_clock.now()
+        try:
+            ts = parse_target_clock_text(self.sync_custom_var.get(), now_ts)
+        except Exception:
+            ts = self.ntp_clock.next_slot(15, min_lead_sec=5.0)
+        ts += delta_sec
+        if ts <= now_ts + 2.0:
+            ts = self.ntp_clock.next_slot(15, min_lead_sec=5.0)
+        self.sync_custom_var.set(format_clock_hms(ts))
+
+    def _sync_offset_from_var(self) -> None:
+        try:
+            self.sync_offset_ms = max(-500, min(500, int(self.sync_offset_var.get())))
+        except Exception:
+            pass
+
+    def _get_live_offset_ms(self) -> int:
+        try:
+            return max(-500, min(500, int(self.sync_offset_var.get())))
+        except Exception:
+            return self.sync_offset_ms
+
+    def _on_offset_change(self) -> None:
+        val = self._get_live_offset_ms()
+        self.sync_offset_ms = val
+        self.sync_offset_var.set(val)
+        self._save_config()
+
+    def _nudge_offset(self, delta_ms: int) -> None:
+        val = max(-500, min(500, self._get_live_offset_ms() + delta_ms))
+        self.sync_offset_ms = val
+        self.sync_offset_var.set(val)
+        self._save_config()
+
+    def _on_sync_duet_change(self) -> None:
+        self.sync_duet_timing = bool(self.sync_duet_var.get())
+        self._save_config()
+        if self.file_path and not self.is_playing:
+            self._reload_current_file()
+
+    def _update_ntp_status_label(self) -> None:
+        if self.ntp_clock.is_syncing:
+            self.sync_ntp_status_label.config(text=self._t("sync_status_syncing"), fg=THEME["gold_text"])
+        elif self.ntp_clock.is_synced:
+            s = self.ntp_clock.sample
+            half_rtt_ms = max(1, int(round((s.rtt_sec if s else 0.02) * 500.0)))
+            self.sync_ntp_status_label.config(text=self._t("sync_status_ok", ms=half_rtt_ms), fg="#3E6B27")
+        elif self.ntp_clock.last_error:
+            self.sync_ntp_status_label.config(text=self._t("sync_status_err"), fg="#9C6514")
+        else:
+            self.sync_ntp_status_label.config(text=self._t("sync_status_idle"), fg=THEME["muted"])
+
+    def _trigger_ntp_sync(self) -> None:
+        if self.ntp_clock.is_syncing:
+            return
+        self.sync_ntp_status_label.config(text=self._t("sync_status_syncing"), fg=THEME["gold_text"])
+
+        def _worker() -> None:
+            self.ntp_clock.sync(samples_per_server=3, timeout=1.2)
+            try:
+                self.root.after(0, self._update_ntp_status_label)
+            except Exception:
+                pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _tick_sync_clock(self) -> None:
+        if not self.sync_open:
+            self._sync_clock_job = None
+            return
+        now_ts = self.ntp_clock.now()
+        self.sync_clock_label.config(text=f"🕒 {format_clock_hms(now_ts)}")
+        if self.sync_slot != "custom":
+            slot_ts = self.ntp_clock.next_slot(int(self.sync_slot), min_lead_sec=4.0)
+            self.sync_target_preview.config(text=f"→ {format_clock_hms(slot_ts)}")
+        self._sync_clock_job = self.root.after(250, self._tick_sync_clock)
+
     def _toggle_advanced(self) -> None:
         self.advanced_open = not self.advanced_open
-        if self.advanced_open:
-            self.adv_toggle_btn.set_text(self._t("adv_open"))
-            self.adv_frame.pack(fill="x", padx=16, pady=(0, 14))
-        else:
-            self.adv_toggle_btn.set_text(self._t("adv_closed"))
-            self.adv_frame.pack_forget()
-        self._fit_window()
+        self.adv_toggle_btn.set_text(self._t("adv_open" if self.advanced_open else "adv_closed"))
+        self._repack_panels()
 
     def _cal_status_text(self) -> str:
         if len(self.click_positions) == 7:
@@ -1352,7 +1917,13 @@ class AutoPlayerApp:
         try:
             sel = self.track_combo.current()
             t_idx = self.tracks[sel]["index"] if 0 <= sel < len(self.tracks) else None
-            self.notes = parse_midi(self.file_path, track_index=t_idx, melody_only=True)
+            preserve_timing = bool(self.sync_enabled and self.sync_duet_timing)
+            self.notes = parse_midi(
+                self.file_path,
+                track_index=t_idx,
+                melody_only=True,
+                preserve_song_timing=preserve_timing,
+            )
 
             if not self.notes:
                 self.preview_btn.pack_forget()
@@ -1418,14 +1989,25 @@ class AutoPlayerApp:
         self.stop_preview()
 
         if not self.is_playing:
+            self._pending_sync_custom = self.sync_custom_var.get()
+            if self.sync_enabled and self.sync_slot == "custom":
+                try:
+                    parse_target_clock_text(self._pending_sync_custom, self.ntp_clock.now())
+                except Exception:
+                    self._set_status(self._t("sync_bad_time"), "", "warn")
+                    return
+            self._sync_offset_from_var()
             self.is_playing = True
             self.is_paused = False
+            self.is_waiting_sync = False
             self.stop_flag = False
             self.play_btn.set_text(self._t("pause_btn"))
             self.stop_btn.set_enabled(True)
             self.play_thread = threading.Thread(target=self._play_worker, daemon=True)
             self.play_thread.start()
         else:
+            if self.is_waiting_sync:
+                return
             self.is_paused = not self.is_paused
             self.play_btn.set_text(self._t("resume_btn" if self.is_paused else "pause_btn"))
             self._set_status(self._t("paused" if self.is_paused else "playing"))
@@ -1433,6 +2015,7 @@ class AutoPlayerApp:
     def stop_play(self) -> None:
         self.stop_flag = True
         self.is_paused = False
+        self.is_waiting_sync = False
         self.is_playing = False
         self.stop_preview()
         self.progress.set(0)
@@ -1527,6 +2110,7 @@ class AutoPlayerApp:
     def _play_worker(self) -> None:
         held_key: str | None = None
         held_mouse = False
+        win_timer_boosted = False
 
         def _release_active() -> None:
             nonlocal held_key, held_mouse
@@ -1537,18 +2121,20 @@ class AutoPlayerApp:
                 mouse_up()
                 held_mouse = False
 
-        try:
-            delay = max(0, int(self.delay_var.get()))
-            for sec in range(delay, 0, -1):
-                if self.stop_flag:
-                    return
-                self._set_status(self._t("countdown", sec=sec), f"⏱ {sec}s", "active")
-                time.sleep(1.0)
+        if sys.platform == "win32":
+            try:
+                ctypes.windll.winmm.timeBeginPeriod(1)
+                win_timer_boosted = True
+            except Exception:
+                win_timer_boosted = False
 
+        try:
+            sync_active = bool(self.sync_enabled)
             mode = self.mode_var.get()
             init_speed = max(0.25, float(self.speed_var.get()))
             sustain = bool(self.sustain_var.get())
-            humanize = bool(self.humanize_var.get())
+            # Disable Humanize rubato/jitter in Sync mode to guarantee zero drift between players
+            humanize = False if sync_active else bool(self.humanize_var.get())
 
             perf_notes = shape_performance(
                 self.notes,
@@ -1559,9 +2145,65 @@ class AutoPlayerApp:
             if not perf_notes:
                 return
 
+            if sync_active:
+                self.is_waiting_sync = True
+                if not self.ntp_clock.is_synced:
+                    self._set_status(self._t("sync_syncing_wait"), "", "active")
+                    self.ntp_clock.sync(samples_per_server=2, timeout=1.0)
+                    try:
+                        self.root.after(0, self._update_ntp_status_label)
+                    except Exception:
+                        pass
+                if self.stop_flag:
+                    return
+
+                if self.sync_slot == "custom":
+                    try:
+                        target_net_ts = parse_target_clock_text(self._pending_sync_custom, self.ntp_clock.now())
+                    except Exception:
+                        self._set_status(self._t("sync_bad_time"), "", "warn")
+                        return
+                else:
+                    target_net_ts = self.ntp_clock.next_slot(int(self.sync_slot), min_lead_sec=4.0)
+
+                target_perf = self.ntp_clock.perf_for_net_time(target_net_ts)
+                target_str = format_clock_hms(target_net_ts)
+                last_ui_tick = -1.0
+
+                while True:
+                    if self.stop_flag:
+                        return
+                    live_off_sec = self.sync_offset_ms / 1000.0
+                    rem = (target_perf + live_off_sec) - time.perf_counter()
+                    if rem <= 0.0:
+                        break
+                    now_p = time.perf_counter()
+                    if now_p - last_ui_tick >= 0.1:
+                        last_ui_tick = now_p
+                        self._set_status(
+                            self._t("sync_waiting", target=target_str),
+                            f"⏱ {rem:.1f}s",
+                            "active",
+                        )
+                    if rem > 0.03:
+                        time.sleep(min(rem - 0.025, 0.04))
+                    else:
+                        # Sub-millisecond yield spin for final 25ms
+                        time.sleep(0)
+
+                self.is_waiting_sync = False
+                start_wall = target_perf
+            else:
+                delay = max(0, int(self.delay_var.get()))
+                for sec in range(delay, 0, -1):
+                    if self.stop_flag:
+                        return
+                    self._set_status(self._t("countdown", sec=sec), f"⏱ {sec}s", "active")
+                    time.sleep(1.0)
+                start_wall = time.perf_counter()
+
             total = len(perf_notes)
             total_song_dur = max(0.1, perf_notes[-1][0] + perf_notes[-1][2])
-            start_wall = time.perf_counter()
             paused_total = 0.0
             last_note_t = 0.0
             elapsed_song = 0.0
@@ -1575,7 +2217,10 @@ class AutoPlayerApp:
                 dt_song = (note_t - last_note_t) * speed_ratio
                 last_note_t = note_t
                 elapsed_song += dt_song
-                target_wall = start_wall + paused_total + elapsed_song
+
+                # If Track 2 enters after an intro rest in Duet mode, show friendly waiting banner
+                if idx == 0 and elapsed_song > 0.4:
+                    self._set_status(self._t("sync_intro_wait"), f"⏱ 0:00 / {self._fmt_time(total_song_dur)}", "active")
 
                 # Wait until note onset
                 while True:
@@ -1587,12 +2232,16 @@ class AutoPlayerApp:
                         while self.is_paused and not self.stop_flag:
                             time.sleep(0.03)
                         paused_total += time.perf_counter() - p0
-                        target_wall = start_wall + paused_total + elapsed_song
                         continue
+                    live_off_sec = (self.sync_offset_ms / 1000.0) if sync_active else 0.0
+                    target_wall = start_wall + paused_total + elapsed_song + live_off_sec
                     rem = target_wall - time.perf_counter()
                     if rem <= 0:
                         break
-                    time.sleep(min(rem, 0.008))
+                    if rem > 0.004:
+                        time.sleep(min(rem - 0.002, 0.008))
+                    else:
+                        time.sleep(0)
 
                 if self.stop_flag:
                     return
@@ -1639,6 +2288,12 @@ class AutoPlayerApp:
             self._set_status(self._t("finished"), "", "done")
         finally:
             _release_active()
+            if win_timer_boosted:
+                try:
+                    ctypes.windll.winmm.timeEndPeriod(1)
+                except Exception:
+                    pass
+            self.is_waiting_sync = False
             self.is_playing = False
             self.is_paused = False
             self.root.after(0, self._on_play_finished)

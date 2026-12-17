@@ -2,7 +2,7 @@
 import sys
 
 datas = [("samples", "samples"), ("midi", "midi"), ("assets", "assets")]
-hiddenimports = ["platform_input", "win_input", "midi_parser", "audio_preview"]
+hiddenimports = ["platform_input", "win_input", "midi_parser", "audio_preview", "ntp_sync"]
 if sys.platform != "win32":
     hiddenimports += ["pynput.keyboard._darwin", "pynput.mouse._darwin"]
 

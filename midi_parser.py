@@ -178,10 +178,14 @@ def parse_midi(
     track_index: int | None = None,
     melody_only: bool = True,
     transpose_override: int | None = None,
+    preserve_song_timing: bool = False,
 ) -> list[tuple[float, str, float]]:
     """
     Parse a MIDI file into a list of (time_seconds, key_letter, duration_seconds) events.
     Automatically handles tempo changes, per-section key changes, and melody extraction.
+    When `preserve_song_timing=True`, timestamps are anchored to the earliest note across
+    ALL tracks (preserving intro rests for multi-track duets) and transposition uses a
+    shared song-wide shift per section so all tracks stay in the same key.
     """
     with open(path, "rb") as f:
         data = f.read()
@@ -324,6 +328,19 @@ def parse_midi(
                 continue
 
             sec_wp = [(mel_notes[idx_n][2], mel_notes[idx_n][3]) for idx_n in sec_indices]
+            if preserve_song_timing:
+                # Use a shared song-wide key shift across all tracks so duet tracks stay in harmony
+                all_song_wp = [
+                    (p, min(4.0, max(0.25, (en - st) / max(1, div))))
+                    for evs in tracks_events
+                    for (st, en, p) in evs
+                    if t0 <= st < t1
+                ]
+                shared_shift = _best_shift_to_c_major(all_song_wp or sec_wp, prefer_shift=0)
+                for idx_n in sec_indices:
+                    note_shifts[idx_n] = shared_shift
+                continue
+
             base_shift = _best_shift_to_c_major(sec_wp, prefer_shift=0)
 
             # Split section into musical phrases (on rest gaps >= 0.8 beats or >= 16 notes)
@@ -350,7 +367,11 @@ def parse_midi(
                     note_shifts[idx_n] = cur_shift
 
     # Convert to (seconds_from_start, key_letter, duration_seconds) with contour-preserving accidental snap
-    first_sec = tick_to_sec(mel_notes[0][0])
+    if preserve_song_timing:
+        all_start_ticks = [ev[0] for evs in tracks_events for ev in evs]
+        first_sec = tick_to_sec(min(all_start_ticks)) if all_start_ticks else tick_to_sec(mel_notes[0][0])
+    else:
+        first_sec = tick_to_sec(mel_notes[0][0])
     result = []
     prev_white_tp: int | None = None
     for i, (st, en, p, _) in enumerate(mel_notes):
@@ -359,7 +380,7 @@ def parse_midi(
         white_tp = _snap_to_white_semitone(tp, prev_white_tp, next_raw_tp)
         prev_white_tp = white_tp
         key = SEMITONE_TO_KEY[white_tp % 12]
-        start_sec = tick_to_sec(st) - first_sec
+        start_sec = max(0.0, tick_to_sec(st) - first_sec)
         dur_sec = max(0.05, tick_to_sec(en) - tick_to_sec(st))
         result.append((start_sec, key, dur_sec))
 
@@ -446,9 +467,9 @@ def shape_performance(
                 t_new = adj_starts[-1] + 0.038
             adj_starts.append(t_new)
 
-        # Keep song starting at 0.0
-        base_t = adj_starts[0]
-        starts = [t - base_t for t in adj_starts]
+        # Preserve original first-note offset (0.0 for solo, or intro rest for duet tracks)
+        shift_back = adj_starts[0] - starts[0]
+        starts = [max(0.0, t - shift_back) for t in adj_starts]
 
     # 3. Compute safe hold duration for each note
     shaped: list[tuple[float, str, float]] = []

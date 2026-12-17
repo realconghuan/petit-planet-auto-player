@@ -29,5 +29,11 @@
       886
     ]
   },
-  "language": "en"
+  "language": "en",
+  "sustain": true,
+  "humanize": true,
+  "sync_enabled": true,
+  "sync_slot": "15",
+  "sync_offset_ms": 0,
+  "sync_duet_timing": true
 }
