@@ -18,6 +18,17 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+      - name: Stamp version from git tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: python
+        run: |
+          import os, re
+          tag = os.environ["GITHUB_REF_NAME"].lstrip("vV")
+          with open("version.py", "r", encoding="utf-8") as f:
+              txt = f.read()
+          txt = re.sub(r'APP_VERSION\s*=\s*"[^"]+"', f'APP_VERSION = "{tag}"', txt)
+          with open("version.py", "w", encoding="utf-8") as f:
+              f.write(txt)
       - name: Build .exe
         run: python build.py
       - uses: actions/upload-artifact@v4
@@ -36,6 +47,17 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+      - name: Stamp version from git tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: python
+        run: |
+          import os, re
+          tag = os.environ["GITHUB_REF_NAME"].lstrip("vV")
+          with open("version.py", "r", encoding="utf-8") as f:
+              txt = f.read()
+          txt = re.sub(r'APP_VERSION\s*=\s*"[^"]+"', f'APP_VERSION = "{tag}"', txt)
+          with open("version.py", "w", encoding="utf-8") as f:
+              f.write(txt)
       - name: Build .app
         run: python build.py
       - name: Package macOS .dmg

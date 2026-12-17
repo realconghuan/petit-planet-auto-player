@@ -1,25 +1,28 @@
 """
 Flute (and future instrument) audio preview engine.
-Pure Python + ctypes (winmm.dll) + numpy (with stdlib fallback).
+100% pure Python standard library (wave, array, math, ctypes). Zero numpy/scipy.
 Loads 7 note samples from samples/<instrument>/{A,S,D,F,J,K,L}.wav,
 or synthesizes warm flute tones if samples are not yet recorded.
 """
 
+from array import array
 import ctypes
+import math
 import os
 import random
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import wave
 from typing import Iterable
 
-import numpy as np
-
 from midi_parser import shape_performance
 
-SAMPLE_RATE = 44100
+# 22050 Hz gives >11 kHz Nyquist (far above our 3.2 kHz warm flute filter)
+# while keeping pure-Python preview rendering fast and lightweight.
+SAMPLE_RATE = 22050
 KEY_ORDER = ["A", "S", "D", "F", "J", "K", "L"]
 # C5 D5 E5 F5 G5 A5 B5 (cozy flute register)
 FLUTE_FREQS = {
@@ -55,44 +58,91 @@ def has_recorded_samples(instrument: str = "flute") -> bool:
     return all(os.path.exists(os.path.join(d, f"{k}.wav")) for k in KEY_ORDER)
 
 
-def _synthesize_flute_note(freq: float, duration: float = 0.85) -> np.ndarray:
-    """Synthesize a soft, breathy, cozy game-style flute tone (mono float32)."""
+def _butter_lowpass_2nd(sig: list[float], cutoff_hz: float = 3200.0, sr: int = SAMPLE_RATE) -> list[float]:
+    """2nd-order Butterworth low-pass biquad filter (Direct Form II Transposed)."""
+    if not sig or cutoff_hz >= sr * 0.45:
+        return list(sig)
+
+    w0 = 2.0 * math.pi * cutoff_hz / sr
+    cos_w0 = math.cos(w0)
+    sin_w0 = math.sin(w0)
+    alpha = sin_w0 / math.sqrt(2.0)
+
+    a0 = 1.0 + alpha
+    b0 = ((1.0 - cos_w0) * 0.5) / a0
+    b1 = (1.0 - cos_w0) / a0
+    b2 = b0
+    a1 = (-2.0 * cos_w0) / a0
+    a2 = (1.0 - alpha) / a0
+
+    out = [0.0] * len(sig)
+    z1 = 0.0
+    z2 = 0.0
+    for i, x in enumerate(sig):
+        y = b0 * x + z1
+        z1 = b1 * x - a1 * y + z2
+        z2 = b2 * x - a2 * y
+        out[i] = y
+    return out
+
+
+def _synthesize_flute_note(freq: float, duration: float = 0.85) -> list[float]:
+    """Synthesize a soft, breathy, cozy game-style flute tone (mono float list)."""
     n = int(SAMPLE_RATE * duration)
-    t = np.linspace(0.0, duration, n, endpoint=False, dtype=np.float32)
+    two_pi = 2.0 * math.pi
+    inv_sr = 1.0 / SAMPLE_RATE
+    rng = random.Random(int(freq * 100))
 
-    # Gentle vibrato after attack
-    vib_depth = 0.004 * np.clip((t - 0.08) / 0.2, 0.0, 1.0)
-    phase = 2.0 * np.pi * freq * (t + vib_depth * np.sin(2.0 * np.pi * 5.2 * t) / (2.0 * np.pi * 5.2))
-
-    # Fundamental + soft 2nd/3rd harmonics for warm wooden/bamboo flute timbre
-    tone = (
-        0.78 * np.sin(phase)
-        + 0.18 * np.sin(2.0 * phase)
-        + 0.05 * np.sin(3.0 * phase)
-    )
-
-    # Subtle breathy air puff on attack
-    rng = np.random.default_rng(int(freq * 100))
-    noise = rng.normal(0.0, 1.0, n).astype(np.float32)
-    # Simple 1-pole lowpass on noise
-    breath = np.zeros_like(noise)
-    alpha = 0.15
-    acc = 0.0
-    for i in range(n):
-        acc = acc + alpha * (noise[i] - acc)
-        breath[i] = acc
-    breath_env = np.exp(-t * 14.0) * 0.14
-
-    # Smooth ADSR envelope
-    attack = np.clip(t / 0.045, 0.0, 1.0)
-    decay = np.exp(-np.maximum(0.0, t - 0.045) * 2.2)
     release_len = int(SAMPLE_RATE * 0.12)
-    env = attack * decay
-    if release_len < n:
-        env[-release_len:] *= np.linspace(1.0, 0.0, release_len, dtype=np.float32)
+    release_start = max(0, n - release_len)
 
-    sig = (tone * env + breath * breath_env) * 0.55
-    return sig.astype(np.float32)
+    out = [0.0] * n
+    acc = 0.0
+    alpha = 0.15
+
+    for i in range(n):
+        t = i * inv_sr
+        # Gentle vibrato after attack
+        vib_ramp = min(1.0, max(0.0, (t - 0.08) * 5.0))
+        vib_depth = 0.004 * vib_ramp
+        phase = two_pi * freq * (t + vib_depth * math.sin(two_pi * 5.2 * t) / (two_pi * 5.2))
+
+        tone = (
+            0.78 * math.sin(phase)
+            + 0.18 * math.sin(2.0 * phase)
+            + 0.05 * math.sin(3.0 * phase)
+        )
+
+        # Subtle breathy air puff on attack (1-pole lowpass noise)
+        noise = rng.gauss(0.0, 1.0)
+        acc = acc + alpha * (noise - acc)
+        breath = acc * math.exp(-t * 14.0) * 0.14
+
+        # Smooth ADSR envelope
+        attack = min(1.0, t / 0.045)
+        decay = math.exp(-max(0.0, t - 0.045) * 2.2)
+        env = attack * decay
+        if i >= release_start and release_len > 1:
+            env *= (n - 1 - i) / (release_len - 1)
+
+        out[i] = (tone * env + breath) * 0.55
+
+    return out
+
+
+def _float_to_pcm16_bytes(sig: list[float]) -> bytes:
+    pcm = array("h")
+    pcm_append = pcm.append
+    for v in sig:
+        iv = int(v * 32767.0)
+        if iv > 32767:
+            iv = 32767
+        elif iv < -32768:
+            iv = -32768
+        pcm_append(iv)
+    if sys.byteorder != "little":
+        pcm.byteswap()
+    return pcm.tobytes()
 
 
 def ensure_default_flute_samples(overwrite: bool = False) -> None:
@@ -108,12 +158,11 @@ def ensure_default_flute_samples(overwrite: bool = False) -> None:
                 shutil.copy2(backup, p)
                 continue
             sig = _synthesize_flute_note(FLUTE_FREQS[key])
-            pcm = np.clip(sig * 32767.0, -32768, 32767).astype(np.int16)
             with wave.open(p, "wb") as wf:
                 wf.setnchannels(1)
                 wf.setsampwidth(2)
                 wf.setframerate(SAMPLE_RATE)
-                wf.writeframes(pcm.tobytes())
+                wf.writeframes(_float_to_pcm16_bytes(sig))
 
 
 def restore_default_samples(instrument: str = "flute") -> None:
@@ -122,7 +171,7 @@ def restore_default_samples(instrument: str = "flute") -> None:
         ensure_default_flute_samples(overwrite=True)
 
 
-def _load_wav_mono_float(path: str) -> np.ndarray:
+def _load_wav_mono_float(path: str) -> list[float]:
     with wave.open(path, "rb") as wf:
         ch = wf.getnchannels()
         sw = wf.getsampwidth()
@@ -130,102 +179,134 @@ def _load_wav_mono_float(path: str) -> np.ndarray:
         raw = wf.readframes(wf.getnframes())
 
     if sw == 2:
-        data = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+        arr = array("h")
+        arr.frombytes(raw)
+        if sys.byteorder != "little":
+            arr.byteswap()
+        scale = 1.0 / 32768.0
+        raw_floats = [v * scale for v in arr]
     elif sw == 4:
-        data = np.frombuffer(raw, dtype=np.int32).astype(np.float32) / 2147483648.0
+        arr = array("i")
+        arr.frombytes(raw)
+        if sys.byteorder != "little":
+            arr.byteswap()
+        scale = 1.0 / 2147483648.0
+        raw_floats = [v * scale for v in arr]
     elif sw == 1:
-        data = (np.frombuffer(raw, dtype=np.uint8).astype(np.float32) - 128.0) / 128.0
+        raw_floats = [(b - 128.0) / 128.0 for b in raw]
+    elif sw == 3:
+        # 24-bit signed little-endian PCM
+        raw_floats = []
+        scale = 1.0 / 8388608.0
+        for i in range(0, len(raw) - 2, 3):
+            b0, b1, b2 = raw[i], raw[i + 1], raw[i + 2]
+            val = b0 | (b1 << 8) | (b2 << 16)
+            if val & 0x800000:
+                val -= 0x1000000
+            raw_floats.append(val * scale)
     else:
         raise ValueError(f"Unsupported WAV sample width: {sw}")
 
     if ch > 1:
-        data = data.reshape(-1, ch).mean(axis=1)
+        inv_ch = 1.0 / ch
+        data = [
+            sum(raw_floats[i : i + ch]) * inv_ch
+            for i in range(0, len(raw_floats) - ch + 1, ch)
+        ]
+    else:
+        data = raw_floats
 
     if sr != SAMPLE_RATE and len(data) > 1:
-        new_len = int(len(data) * SAMPLE_RATE / sr)
-        x_old = np.linspace(0.0, 1.0, len(data), endpoint=False)
-        x_new = np.linspace(0.0, 1.0, new_len, endpoint=False)
-        data = np.interp(x_new, x_old, data).astype(np.float32)
+        old_len = len(data)
+        new_len = max(1, int(old_len * SAMPLE_RATE / sr))
+        ratio = (old_len - 1) / max(1, new_len - 1)
+        resampled = [0.0] * new_len
+        for i in range(new_len):
+            pos = i * ratio
+            idx = int(pos)
+            frac = pos - idx
+            if idx + 1 < old_len:
+                resampled[i] = data[idx] * (1.0 - frac) + data[idx + 1] * frac
+            else:
+                resampled[i] = data[idx]
+        data = resampled
 
     return data
 
 
-def load_instrument_samples(instrument: str = "flute") -> dict[str, np.ndarray]:
+def load_instrument_samples(instrument: str = "flute") -> dict[str, list[float]]:
     if instrument == "flute":
         ensure_default_flute_samples()
     d = get_instrument_dir(instrument)
-    samples: dict[str, np.ndarray] = {}
+    samples: dict[str, list[float]] = {}
     for key in KEY_ORDER:
         p = os.path.join(d, f"{key}.wav")
         if os.path.exists(p):
             s = _load_wav_mono_float(p)
         else:
             s = _synthesize_flute_note(FLUTE_FREQS[key])
+
         # Soft 8ms attack to avoid any harsh transient click
         att = min(int(0.008 * SAMPLE_RATE), len(s))
         if att > 1:
-            s = s.copy()
-            s[:att] *= np.linspace(0.0, 1.0, att, dtype=np.float32)
-        samples[key] = s
+            inv_att = 1.0 / (att - 1)
+            for i in range(att):
+                s[i] *= i * inv_att
+
+        # Apply warm 3.2 kHz low-pass once per sample (linear filter -> equivalent to filtering mix!)
+        samples[key] = _butter_lowpass_2nd(s, cutoff_hz=3200.0, sr=SAMPLE_RATE)
     return samples
 
 
-def _soften_harsh_highs(sig: np.ndarray, cutoff_hz: float = 3200.0) -> np.ndarray:
-    """Apply a gentle low-pass filter to warm up bright/piercing flute highs."""
-    try:
-        from scipy.signal import butter, sosfilt
-        sos = butter(2, cutoff_hz / (0.5 * SAMPLE_RATE), btype="low", output="sos")
-        return sosfilt(sos, sig).astype(np.float32)
-    except Exception:
-        return sig
-
-
-def _shape_sample_duration(sample: np.ndarray, hold_sec: float) -> np.ndarray:
+def _shape_sample_duration(sample: list[float], hold_sec: float) -> list[float]:
     """Shape a recorded/synthesized note sample to match `hold_sec` smoothly."""
     release_sec = 0.095
     target_len = max(int(0.06 * SAMPLE_RATE), int((hold_sec + release_sec) * SAMPLE_RATE))
 
     if target_len <= len(sample):
-        out = sample[:target_len].copy()
+        out = sample[:target_len]
     else:
-        # Smoothly loop the steady middle body with crossfade for sustained long notes
+        # Smoothly loop the steady middle body with ping-pong crossfade for sustained long notes
         n = len(sample)
         loop_start = int(n * 0.22)
         loop_end = int(n * 0.72)
         if loop_end - loop_start < int(0.06 * SAMPLE_RATE):
-            out = sample.copy()
+            out = list(sample)
         else:
             body = sample[loop_start:loop_end]
-            # Ping-pong crossfaded body avoids phase clicks
             xf = min(int(0.025 * SAMPLE_RATE), len(body) // 4)
-            rev = body[::-1].copy()
+            rev = body[::-1]
             if xf > 1:
-                fade_out = np.linspace(1.0, 0.0, xf, dtype=np.float32)
-                fade_in = np.linspace(0.0, 1.0, xf, dtype=np.float32)
-                cycle = np.concatenate([
-                    body[:-xf],
-                    body[-xf:] * fade_out + rev[:xf] * fade_in,
-                    rev[xf:-xf],
-                    rev[-xf:] * fade_out + body[:xf] * fade_in,
-                ])
+                inv_xf = 1.0 / (xf - 1)
+                seam1 = [
+                    body[len(body) - xf + i] * (1.0 - i * inv_xf) + rev[i] * (i * inv_xf)
+                    for i in range(xf)
+                ]
+                seam2 = [
+                    rev[len(rev) - xf + i] * (1.0 - i * inv_xf) + body[i] * (i * inv_xf)
+                    for i in range(xf)
+                ]
+                cycle = body[:-xf] + seam1 + rev[xf:-xf] + seam2
             else:
-                cycle = np.concatenate([body, rev])
+                cycle = body + rev
 
             head = sample[:loop_start]
             needed = max(0, target_len - len(head))
-            reps = (needed // len(cycle)) + 2
-            sustain_part = np.tile(cycle, reps)[:needed]
-            # Subtle natural breath decay on very long holds
-            t_sus = np.linspace(0.0, needed / SAMPLE_RATE, needed, endpoint=False, dtype=np.float32)
-            sustain_part = sustain_part * np.exp(-t_sus * 0.45)
-            out = np.concatenate([head, sustain_part])
+            cyc_len = max(1, len(cycle))
+            decay_rate = -0.45 / SAMPLE_RATE
+            sustain_part = [
+                cycle[i % cyc_len] * math.exp(i * decay_rate)
+                for i in range(needed)
+            ]
+            out = head + sustain_part
 
-    # Apply smooth release tail starting around `hold_sec`
+    # Smooth cosine fade-out release tail
     rel_len = min(int(release_sec * SAMPLE_RATE), len(out))
     if rel_len > 1:
-        # Cosine fade-out feels much smoother than linear
-        t_rel = np.linspace(0.0, np.pi * 0.5, rel_len, dtype=np.float32)
-        out[-rel_len:] *= np.cos(t_rel)
+        half_pi_step = (math.pi * 0.5) / (rel_len - 1)
+        start = len(out) - rel_len
+        for i in range(rel_len):
+            out[start + i] *= math.cos(i * half_pi_step)
     return out
 
 
@@ -250,7 +331,8 @@ def render_preview_wav(
     samples = load_instrument_samples(instrument)
     max_end = max(t + max(h, len(samples[k]) / SAMPLE_RATE) for t, k, h in perf_notes if k in samples)
     total_dur = max_end + 0.25
-    mix = np.zeros(int(total_dur * SAMPLE_RATE) + 1, dtype=np.float32)
+    mix_len = int(total_dur * SAMPLE_RATE) + 1
+    mix = [0.0] * mix_len
 
     rng = random.Random(1337)
     for note_t, key, hold_sec in perf_notes:
@@ -260,24 +342,34 @@ def render_preview_wav(
         shaped_s = _shape_sample_duration(s, hold_sec) if sustain else s
         gain = rng.uniform(0.92, 1.06) if humanize else 1.0
         start_idx = int(note_t * SAMPLE_RATE)
-        end_idx = start_idx + len(shaped_s)
-        if end_idx > len(mix):
-            end_idx = len(mix)
-        mix[start_idx:end_idx] += shaped_s[: end_idx - start_idx] * gain
+        end_idx = min(mix_len, start_idx + len(shaped_s))
+        span = end_idx - start_idx
+        if span <= 0:
+            continue
+        if gain == 1.0:
+            for i in range(span):
+                mix[start_idx + i] += shaped_s[i]
+        else:
+            for i in range(span):
+                mix[start_idx + i] += shaped_s[i] * gain
 
-    mix = _soften_harsh_highs(mix, cutoff_hz=3200.0)
-    peak = float(np.max(np.abs(mix)))
+    peak = 0.0
+    for v in mix:
+        av = abs(v)
+        if av > peak:
+            peak = av
+
     if peak > 0.01:
-        mix = mix * (0.38 / peak)
+        scale = 0.38 / peak
+        mix = [v * scale for v in mix]
 
-    pcm = np.clip(mix * 32767.0, -32768, 32767).astype(np.int16)
     fd, tmp_path = tempfile.mkstemp(prefix="midi_preview_", suffix=".wav")
     os.close(fd)
     with wave.open(tmp_path, "wb") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
         wf.setframerate(SAMPLE_RATE)
-        wf.writeframes(pcm.tobytes())
+        wf.writeframes(_float_to_pcm16_bytes(mix))
 
     return tmp_path, perf_notes[-1][0] + perf_notes[-1][2] + 0.25
 

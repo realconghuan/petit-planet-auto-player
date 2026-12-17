@@ -11,15 +11,18 @@ import threading
 import time
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
+import webbrowser
 
 from audio_preview import AudioPreviewPlayer, render_preview_wav
 from midi_parser import KEY_ORDER, inspect_midi_tracks, parse_midi, shape_performance
 from ntp_sync import NtpClock, format_clock_hms, parse_target_clock_text
 from platform_input import (
+    DEFAULT_GAME_KEYWORDS,
     VK_ESCAPE,
     VK_F9,
     VK_F10,
     VK_LBUTTON,
+    focus_game_window,
     get_cursor_pos,
     is_admin,
     is_vk_pressed,
@@ -28,6 +31,14 @@ from platform_input import (
     mouse_down_at,
     mouse_up,
 )
+from updater import (
+    ReleaseInfo,
+    can_self_update_windows,
+    check_for_update,
+    download_release_asset,
+    launch_windows_self_update,
+)
+from version import APP_VERSION
 
 
 def _get_config_path() -> str:
@@ -129,6 +140,19 @@ STRINGS = {
         "sync_syncing_wait": "⏳ Đang đồng bộ giờ NTP...",
         "sync_bad_time": "⚠ Giờ không hợp lệ! Nhập MM:SS hoặc HH:MM:SS.",
         "sync_intro_wait": "♪ Chờ vào track (Intro)...",
+        "auto_focus_opt": "Tự động focus cửa sổ game (Petit Planet)",
+        "game_window_label": "Tên game:",
+        "focused_countdown": "🎯 Đã focus {win}! Bắt đầu sau {sec}s...",
+        "update_avail": "✨ Có bản mới {tag}!",
+        "update_btn": "⬆ Cập nhật",
+        "check_update_btn": "↻ Kiểm tra cập nhật",
+        "checking_update": "⏳ Đang kiểm tra bản mới...",
+        "up_to_date": "✓ Đang dùng bản mới nhất (v{ver})",
+        "update_check_err": "⚠ Không kiểm tra được bản mới.",
+        "updating_dl": "⬇ Đang tải {tag}... {pct:.0f}%",
+        "updating_restart": "✓ Tải xong! Đang khởi động lại...",
+        "update_err": "Lỗi cập nhật",
+        "update_browser_opened": "🌐 Đã mở trang tải bản {tag} trên trình duyệt!",
     },
     "en": {
         "title": "PetitPlanet-MidiPlayer",
@@ -211,6 +235,19 @@ STRINGS = {
         "sync_syncing_wait": "⏳ Syncing NTP clock...",
         "sync_bad_time": "⚠ Invalid time! Enter MM:SS or HH:MM:SS.",
         "sync_intro_wait": "♪ Waiting for track intro...",
+        "auto_focus_opt": "Auto-focus game window (Petit Planet)",
+        "game_window_label": "Game title:",
+        "focused_countdown": "🎯 Focused {win}! Starting in {sec}s...",
+        "update_avail": "✨ Update {tag} available!",
+        "update_btn": "⬆ Update",
+        "check_update_btn": "↻ Check Updates",
+        "checking_update": "⏳ Checking for updates...",
+        "up_to_date": "✓ You're on the latest (v{ver})",
+        "update_check_err": "⚠ Could not check for updates.",
+        "updating_dl": "⬇ Downloading {tag}... {pct:.0f}%",
+        "updating_restart": "✓ Downloaded! Restarting app...",
+        "update_err": "Update Error",
+        "update_browser_opened": "🌐 Opened download page for {tag}!",
     },
     "zh": {
         "title": "PetitPlanet-MidiPlayer",
@@ -293,6 +330,19 @@ STRINGS = {
         "sync_syncing_wait": "⏳ 正在同步 NTP 时钟...",
         "sync_bad_time": "⚠ 时间格式无效! 请输入 MM:SS 或 HH:MM:SS。",
         "sync_intro_wait": "♪ 等待前奏入拍...",
+        "auto_focus_opt": "开始时自动聚焦游戏窗口 (星布谷地)",
+        "game_window_label": "窗口名称:",
+        "focused_countdown": "🎯 已聚焦 {win}! {sec} 秒后开始...",
+        "update_avail": "✨ 发现新版本 {tag}!",
+        "update_btn": "⬆ 立即更新",
+        "check_update_btn": "↻ 检查更新",
+        "checking_update": "⏳ 正在检查更新...",
+        "up_to_date": "✓ 已是最新版本 (v{ver})",
+        "update_check_err": "⚠ 检查更新失败。",
+        "updating_dl": "⬇ 正在下载 {tag}... {pct:.0f}%",
+        "updating_restart": "✓ 下载完成! 正在重启...",
+        "update_err": "更新失败",
+        "update_browser_opened": "🌐 已在浏览器打开 {tag} 下载页!",
     },
     "ja": {
         "title": "PetitPlanet-MidiPlayer",
@@ -375,6 +425,19 @@ STRINGS = {
         "sync_syncing_wait": "⏳ NTP 時刻を同期中...",
         "sync_bad_time": "⚠ 時刻が無効です! MM:SS または HH:MM:SS で入力。",
         "sync_intro_wait": "♪ イントロ待機中...",
+        "auto_focus_opt": "開始時にゲーム画面へ自動フォーカス",
+        "game_window_label": "ウィンドウ:",
+        "focused_countdown": "🎯 {win} にフォーカス済! {sec} 秒後に開始...",
+        "update_avail": "✨ 最新版 {tag} があります!",
+        "update_btn": "⬆ 更新",
+        "check_update_btn": "↻ 更新確認",
+        "checking_update": "⏳ 更新を確認中...",
+        "up_to_date": "✓ 最新版です (v{ver})",
+        "update_check_err": "⚠ 更新を確認できませんでした。",
+        "updating_dl": "⬇ {tag} ダウンロード中... {pct:.0f}%",
+        "updating_restart": "✓ 完了! 再起動しています...",
+        "update_err": "更新エラー",
+        "update_browser_opened": "🌐 {tag} のダウンロードページを開きました!",
     },
     "ko": {
         "title": "PetitPlanet-MidiPlayer",
@@ -457,6 +520,19 @@ STRINGS = {
         "sync_syncing_wait": "⏳ NTP 시계 동기화 중...",
         "sync_bad_time": "⚠ 잘못된 시각! MM:SS 또는 HH:MM:SS 로 입력.",
         "sync_intro_wait": "♪ 인트로 대기 중...",
+        "auto_focus_opt": "시작 시 게임 창 자동 포커스",
+        "game_window_label": "게임 이름:",
+        "focused_countdown": "🎯 {win} 포커스 완료! {sec}초 후 시작...",
+        "update_avail": "✨ 새 버전 {tag} 출시!",
+        "update_btn": "⬆ 업데이트",
+        "check_update_btn": "↻ 업데이트 확인",
+        "checking_update": "⏳ 업데이트 확인 중...",
+        "up_to_date": "✓ 최신 버전입니다 (v{ver})",
+        "update_check_err": "⚠ 업데이트를 확인할 수 없습니다.",
+        "updating_dl": "⬇ {tag} 다운로드 중... {pct:.0f}%",
+        "updating_restart": "✓ 완료! 앱을 재시작합니다...",
+        "update_err": "업데이트 오류",
+        "update_browser_opened": "🌐 브라우저에서 {tag} 다운로드 페이지를 열었습니다!",
     },
 }
 
@@ -780,6 +856,8 @@ class AutoPlayerApp:
         self.sync_slot = "15"
         self.sync_offset_ms = 0
         self.sync_duet_timing = True
+        self.auto_focus_game = True
+        self.game_window_filter = ", ".join(DEFAULT_GAME_KEYWORDS[:3])
         self.click_positions: dict[str, list[int]] = self._load_config()
         self.root.title(self._t("title"))
 
@@ -787,6 +865,10 @@ class AutoPlayerApp:
         self._sync_clock_job: str | None = None
         self.sync_open = False
         self.is_waiting_sync = False
+
+        self.available_update: ReleaseInfo | None = None
+        self.is_checking_update = False
+        self.is_updating = False
 
         self.is_playing = False
         self.is_paused = False
@@ -807,6 +889,7 @@ class AutoPlayerApp:
         self._fit_window()
         if self.sync_enabled:
             self._trigger_ntp_sync()
+        self.root.after(1200, lambda: self._check_update_async(silent=True))
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self._poll_hotkeys()
 
@@ -867,6 +950,10 @@ class AutoPlayerApp:
                     except (TypeError, ValueError):
                         self.sync_offset_ms = 0
                     self.sync_duet_timing = bool(data.get("sync_duet_timing", True))
+                    self.auto_focus_game = bool(data.get("auto_focus_game", True))
+                    gw = str(data.get("game_window_filter", "")).strip()
+                    if gw:
+                        self.game_window_filter = gw
                     return data.get("click_positions", {})
             except Exception:
                 pass
@@ -886,6 +973,8 @@ class AutoPlayerApp:
                         "sync_slot": self.sync_slot,
                         "sync_offset_ms": self.sync_offset_ms,
                         "sync_duet_timing": self.sync_duet_timing,
+                        "auto_focus_game": self.auto_focus_game,
+                        "game_window_filter": self.game_window_filter,
                     },
                     f,
                     indent=2,
@@ -955,9 +1044,45 @@ class AutoPlayerApp:
         )
         self.lang_btn.pack(side="right", padx=(0, 6))
 
+        # ── Optional Update Banner (Hidden until a newer release is found) ──
+        self.update_banner = tk.Frame(
+            self.root,
+            bg="#E5F3D8",
+            padx=10,
+            pady=5,
+            highlightbackground=THEME["green"],
+            highlightthickness=1.5,
+            bd=0,
+        )
+        self.update_banner_label = tk.Label(
+            self.update_banner,
+            text="",
+            bg="#E5F3D8",
+            fg=THEME["green_text"],
+            font=("Segoe UI", 8, "bold"),
+            anchor="w",
+        )
+        self.update_banner_label.pack(side="left", fill="x", expand=True)
+
+        self.update_action_btn = CuteButton(
+            self.update_banner,
+            text=self._t("update_btn"),
+            command=self._start_update,
+            bg_color=THEME["green"],
+            hover_color=THEME["green_hover"],
+            fg_color=THEME["green_text"],
+            parent_bg="#E5F3D8",
+            width=92,
+            height=24,
+            radius=12,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.update_action_btn.pack(side="right")
+
         # ── Main Card 1: Song Picker ────────────────────────────────────────
-        song_card = CuteCard(self.root, bg=card_bg, padx=12, pady=10)
-        song_card.pack(fill="x", padx=16, pady=(0, 8))
+        self.song_card = CuteCard(self.root, bg=card_bg, padx=12, pady=10)
+        self.song_card.pack(fill="x", padx=16, pady=(0, 8))
+        song_card = self.song_card
 
         row_file = tk.Frame(song_card, bg=card_bg)
         row_file.pack(fill="x")
@@ -1587,17 +1712,107 @@ class AutoPlayerApp:
         self.track_combo.pack(side="right", fill="x", expand=True, padx=(8, 0))
         self.track_combo.bind("<<ComboboxSelected>>", lambda _e: self._reload_current_file())
 
-        # 5. Admin Badge
+        # 5. Auto-Focus Game Window
+        af_frame = tk.Frame(self.adv_frame, bg=card_bg)
+        af_frame.pack(fill="x", pady=(4, 2))
+
+        self.auto_focus_var = tk.BooleanVar(value=self.auto_focus_game)
+        self.auto_focus_cb = tk.Checkbutton(
+            af_frame,
+            text=self._t("auto_focus_opt"),
+            variable=self.auto_focus_var,
+            command=self._on_autofocus_change,
+            bg=card_bg,
+            fg=ink,
+            selectcolor=THEME["card_inner"],
+            activebackground=card_bg,
+            activeforeground=ink,
+            font=("Segoe UI", 8, "bold"),
+            cursor="hand2",
+            bd=0,
+            highlightthickness=0,
+        )
+        self.auto_focus_cb.pack(anchor="w")
+
+        gw_row = tk.Frame(af_frame, bg=card_bg)
+        gw_row.pack(fill="x", pady=(3, 2))
+
+        self.game_window_label = tk.Label(
+            gw_row,
+            text=self._t("game_window_label"),
+            bg=card_bg,
+            fg=muted,
+            font=("Segoe UI", 8),
+        )
+        self.game_window_label.pack(side="left")
+
+        self.game_window_var = tk.StringVar(value=self.game_window_filter)
+        self.game_window_entry = tk.Entry(
+            gw_row,
+            textvariable=self.game_window_var,
+            bg=THEME["card_inner"],
+            fg=ink,
+            relief="flat",
+            font=("Segoe UI", 8),
+            highlightbackground=THEME["border"],
+            highlightthickness=1,
+        )
+        self.game_window_entry.pack(side="right", fill="x", expand=True, padx=(8, 0))
+        self.game_window_entry.bind("<FocusOut>", lambda _e: self._on_autofocus_change())
+        self.game_window_entry.bind("<Return>", lambda _e: self._on_autofocus_change())
+
+        # 6. Admin Badge + Version / Check Updates
+        footer_row = tk.Frame(self.adv_frame, bg=card_bg)
+        footer_row.pack(fill="x", pady=(6, 0))
+
         admin_col = "#3E6B27" if is_admin() else "#9C6514"
         self.admin_label = tk.Label(
-            self.adv_frame,
+            footer_row,
             text=self._t("admin_ok" if is_admin() else "admin_warn"),
             bg=card_bg,
             fg=admin_col,
             font=("Segoe UI", 8),
             anchor="w",
         )
-        self.admin_label.pack(fill="x", pady=(6, 0))
+        self.admin_label.pack(side="left", fill="x", expand=True)
+
+        self.version_label = tk.Label(
+            footer_row,
+            text=f"v{APP_VERSION}",
+            bg=card_bg,
+            fg=muted,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.version_label.pack(side="right", padx=(6, 0))
+
+        upd_row = tk.Frame(self.adv_frame, bg=card_bg)
+        upd_row.pack(fill="x", pady=(4, 0))
+
+        self.check_update_btn = CuteButton(
+            upd_row,
+            text=self._t("check_update_btn"),
+            command=lambda: self._check_update_async(silent=False),
+            bg_color=THEME["card_inner"],
+            hover_color=THEME["gold_hover"],
+            fg_color=ink,
+            border_color=THEME["border"],
+            parent_bg=card_bg,
+            width=142,
+            height=26,
+            radius=13,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.check_update_btn.pack(side="left")
+
+        self.update_status_label = tk.Label(
+            upd_row,
+            text="",
+            bg=card_bg,
+            fg=muted,
+            font=("Segoe UI", 8),
+            anchor="w",
+        )
+        self.update_status_label.pack(side="left", padx=(8, 0), fill="x", expand=True)
 
     def _toggle_language(self) -> None:
         idx = LANG_ORDER.index(self.lang) if self.lang in LANG_ORDER else 0
@@ -1651,7 +1866,13 @@ class AutoPlayerApp:
         self.humanize_cb.config(text=self._t("humanize_opt"))
         self.delay_label.config(text=self._t("delay"))
         self.track_label.config(text=self._t("midi_track"))
+        self.auto_focus_cb.config(text=self._t("auto_focus_opt"))
+        self.game_window_label.config(text=self._t("game_window_label"))
         self.admin_label.config(text=self._t("admin_ok" if is_admin() else "admin_warn"))
+        self.check_update_btn.set_text(self._t("check_update_btn"))
+        self.update_action_btn.set_text(self._t("update_btn"))
+        if self.available_update is not None:
+            self.update_banner_label.config(text=self._t("update_avail", tag=self.available_update.tag))
 
         if not self.is_playing and not self.is_previewing and not self.calibrating:
             self._apply_status(self._t("ready_loaded" if self.notes else "ready_hint"), "", "idle")
@@ -1829,6 +2050,132 @@ class AutoPlayerApp:
         self.advanced_open = not self.advanced_open
         self.adv_toggle_btn.set_text(self._t("adv_open" if self.advanced_open else "adv_closed"))
         self._repack_panels()
+
+    def _on_autofocus_change(self) -> None:
+        self.auto_focus_game = bool(self.auto_focus_var.get())
+        kw = self.game_window_var.get().strip()
+        if kw:
+            self.game_window_filter = kw
+        self._save_config()
+
+    def _show_update_banner(self, release: ReleaseInfo) -> None:
+        self.available_update = release
+        self.update_banner_label.config(text=self._t("update_avail", tag=release.tag))
+        self.update_action_btn.set_text(self._t("update_btn"))
+        if not self.update_banner.winfo_ismapped():
+            self.update_banner.pack(fill="x", padx=16, pady=(0, 8), before=self.song_card)
+            self._fit_window()
+
+    def _check_update_async(self, silent: bool = False) -> None:
+        if self.is_checking_update or self.is_updating:
+            return
+        self.is_checking_update = True
+        if not silent:
+            self.update_status_label.config(text=self._t("checking_update"), fg=THEME["gold_text"])
+
+        def _worker() -> None:
+            rel: ReleaseInfo | None = None
+            err: str = ""
+            try:
+                rel = check_for_update(current_version=APP_VERSION, timeout=5.0)
+            except Exception as e:
+                err = str(e)
+
+            def _done() -> None:
+                self.is_checking_update = False
+                if rel is not None:
+                    self._show_update_banner(rel)
+                    self.update_status_label.config(
+                        text=self._t("update_avail", tag=rel.tag),
+                        fg="#3E6B27",
+                    )
+                elif err:
+                    if not silent:
+                        self.update_status_label.config(text=self._t("update_check_err"), fg="#9C6514")
+                else:
+                    if not silent:
+                        self.update_status_label.config(
+                            text=self._t("up_to_date", ver=APP_VERSION),
+                            fg="#3E6B27",
+                        )
+
+            try:
+                self.root.after(0, _done)
+            except Exception:
+                pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _start_update(self) -> None:
+        rel = self.available_update
+        if rel is None or self.is_updating:
+            return
+
+        # Non-frozen Python or macOS/Linux: open release download URL cleanly in browser
+        if not can_self_update_windows() or not rel.asset_url:
+            webbrowser.open(rel.asset_url or rel.html_url)
+            self._apply_status(self._t("update_browser_opened", tag=rel.tag), "", "done")
+            return
+
+        if self.is_playing:
+            self.stop_play()
+        self.stop_preview()
+
+        self.is_updating = True
+        self.update_action_btn.set_enabled(False)
+        self.play_btn.set_enabled(False)
+        self._apply_status(self._t("updating_dl", tag=rel.tag, pct=0.0), "0%", "active")
+
+        exe_dir = os.path.dirname(os.path.abspath(sys.executable))
+        dest_path = os.path.join(exe_dir, f"PetitPlanet-MidiPlayer-{rel.tag}.exe")
+
+        def _worker() -> None:
+            try:
+                last_ui = [0.0]
+
+                def _on_prog(dl: int, total: int) -> None:
+                    now_p = time.perf_counter()
+                    if now_p - last_ui[0] < 0.08 and dl < total:
+                        return
+                    last_ui[0] = now_p
+                    pct = (dl * 100.0 / total) if total > 0 else 0.0
+                    mb_txt = f"{dl / (1024 * 1024):.1f}MB"
+                    try:
+                        self.root.after(0, lambda p=pct, m=mb_txt: self._on_update_progress(rel.tag, p, m))
+                    except Exception:
+                        pass
+
+                download_release_asset(rel, dest_path, on_progress=_on_prog)
+                try:
+                    self.root.after(0, lambda: self._apply_status(self._t("updating_restart"), "100%", "done"))
+                except Exception:
+                    pass
+                launch_windows_self_update(dest_path)
+                try:
+                    self.root.after(300, self._on_close)
+                except Exception:
+                    pass
+            except Exception as e:
+                err = str(e)
+                try:
+                    self.root.after(0, lambda: self._on_update_failed(err))
+                except Exception:
+                    pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_update_progress(self, tag: str, pct: float, mb_txt: str) -> None:
+        self.progress.set(min(100.0, pct))
+        self._apply_status(self._t("updating_dl", tag=tag, pct=pct), mb_txt, "active")
+
+    def _on_update_failed(self, err: str) -> None:
+        self.is_updating = False
+        self.update_action_btn.set_enabled(True)
+        if self.notes:
+            self.play_btn.set_enabled(True)
+        self.progress.set(0)
+        self._apply_status(self._t("update_check_err"), "", "warn")
+        messagebox.showerror(self._t("update_err"), err)
 
     def _cal_status_text(self) -> str:
         if len(self.click_positions) == 7:
@@ -2169,6 +2516,7 @@ class AutoPlayerApp:
                 target_perf = self.ntp_clock.perf_for_net_time(target_net_ts)
                 target_str = format_clock_hms(target_net_ts)
                 last_ui_tick = -1.0
+                sync_focused = False
 
                 while True:
                     if self.stop_flag:
@@ -2177,6 +2525,10 @@ class AutoPlayerApp:
                     rem = (target_perf + live_off_sec) - time.perf_counter()
                     if rem <= 0.0:
                         break
+                    # Auto-focus game window ~1.0s before the synced start hits
+                    if self.auto_focus_game and not sync_focused and rem <= 1.0:
+                        sync_focused = True
+                        focus_game_window(self.game_window_filter)
                     now_p = time.perf_counter()
                     if now_p - last_ui_tick >= 0.1:
                         last_ui_tick = now_p
@@ -2194,12 +2546,26 @@ class AutoPlayerApp:
                 self.is_waiting_sync = False
                 start_wall = target_perf
             else:
+                focused_win: str | None = None
+                if self.auto_focus_game:
+                    focused_win = focus_game_window(self.game_window_filter)
+
                 delay = max(0, int(self.delay_var.get()))
+                if delay == 0 and focused_win:
+                    # Brief settle so game window accepts the very first keystroke
+                    time.sleep(0.15)
                 for sec in range(delay, 0, -1):
                     if self.stop_flag:
                         return
-                    self._set_status(self._t("countdown", sec=sec), f"⏱ {sec}s", "active")
+                    if focused_win:
+                        short_win = focused_win[:18] + ("…" if len(focused_win) > 18 else "")
+                        msg = self._t("focused_countdown", win=short_win, sec=sec)
+                    else:
+                        msg = self._t("countdown", sec=sec)
+                    self._set_status(msg, f"⏱ {sec}s", "active")
                     time.sleep(1.0)
+                if self.auto_focus_game and delay > 0:
+                    focus_game_window(self.game_window_filter)
                 start_wall = time.perf_counter()
 
             total = len(perf_notes)

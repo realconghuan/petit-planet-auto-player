@@ -2,7 +2,7 @@
 import sys
 
 datas = [("samples", "samples"), ("midi", "midi"), ("assets", "assets")]
-hiddenimports = ["platform_input", "win_input", "midi_parser", "audio_preview", "ntp_sync"]
+hiddenimports = ["platform_input", "win_input", "midi_parser", "audio_preview", "ntp_sync", "updater", "version"]
 if sys.platform != "win32":
     hiddenimports += ["pynput.keyboard._darwin", "pynput.mouse._darwin"]
 
@@ -15,7 +15,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=["numpy", "scipy", "matplotlib", "pandas", "PIL", "pytest"],
     noarchive=False,
 )
 

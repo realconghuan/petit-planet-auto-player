@@ -2,16 +2,19 @@
 Cross-platform input backend (Windows via win_input, macOS/Linux via pynput).
 """
 
+import subprocess
 import sys
 import time
 
 if sys.platform == "win32":
     from win_input import (
+        DEFAULT_GAME_KEYWORDS,
         VK_ESCAPE,
         VK_F9,
         VK_F10,
         VK_LBUTTON,
         click_at,
+        focus_game_window,
         get_cursor_pos,
         is_admin,
         is_vk_pressed,
@@ -24,6 +27,15 @@ if sys.platform == "win32":
 else:
     from pynput import keyboard as _kb
     from pynput import mouse as _ms
+
+    DEFAULT_GAME_KEYWORDS = (
+        "Petit Planet",
+        "PetitPlanet",
+        "星布谷地",
+        "星布穀地",
+        "プチプラネット",
+        "쁘띠 플래닛",
+    )
 
     VK_F9 = 0x78
     VK_F10 = 0x79
@@ -101,3 +113,31 @@ else:
         mouse_down_at(x, y)
         time.sleep(hold_sec)
         mouse_up()
+
+    def focus_game_window(keywords: str | list[str] | tuple[str, ...] | None = None) -> str | None:
+        if sys.platform != "darwin":
+            return None
+        if isinstance(keywords, str):
+            kw_list = [p.strip() for p in keywords.replace(";", ",").split(",") if p.strip()]
+        elif keywords:
+            kw_list = [str(k).strip() for k in keywords if str(k).strip()]
+        else:
+            kw_list = list(DEFAULT_GAME_KEYWORDS)
+        for kw in kw_list:
+            safe_kw = kw.replace('"', '\\"')
+            script = (
+                'tell application "System Events"\n'
+                f'  set matches to every process whose name contains "{safe_kw}" and name does not contain "MidiPlayer"\n'
+                '  if (count of matches) > 0 then\n'
+                '    set frontmost of item 1 of matches to true\n'
+                '    return name of item 1 of matches\n'
+                '  end if\n'
+                'end tell'
+            )
+            try:
+                out = subprocess.check_output(["osascript", "-e", script], text=True, timeout=1.5).strip()
+                if out:
+                    return out
+            except Exception:
+                continue
+        return None
