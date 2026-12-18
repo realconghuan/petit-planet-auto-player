@@ -61,38 +61,38 @@ NOTE_LABELS = ["1 (A)", "2 (S)", "3 (D)", "4 (F)", "5 (J)", "6 (K)", "7 (L)"]
 STRINGS = {
     "vi": {
         "title": "PetitPlanet-MidiPlayer",
-        "pin_on": "📌 Luôn nổi",
-        "pin_off": "📌 Ghim: Tắt",
-        "choose_btn": "📂 Upload",
-        "library_label": "🎼 Có sẵn:",
-        "library_hint": "Chọn bài trong thư mục midi...",
-        "no_builtin": "Không có file trong thư mục midi/",
+        "pin_on": "On Top",
+        "pin_off": "Pin: Tắt",
+        "choose_btn": "+ Upload MIDI",
+        "library_label": "Có sẵn:",
+        "library_hint": "Chọn bài có sẵn...",
+        "no_builtin": "Không có file trong midi/",
         "no_file": "Chưa chọn file nhạc",
-        "midi_hint": "Hỗ trợ file MIDI (.mid, .midi)",
+        "midi_hint": "Hỗ trợ .mid, .midi",
         "preview": "Preview",
         "stop_preview": "Stop",
         "play_btn": "▶ Bắt đầu (F9)",
         "pause_btn": "⏸ Tạm dừng (F9)",
         "resume_btn": "▶ Tiếp tục (F9)",
         "stop_btn": "■ Dừng (F10)",
-        "ready_hint": "Sẵn sàng — Chọn bài rồi bấm F9 ✨",
-        "ready_loaded": "Sẵn sàng — Bấm F9 rồi click vào game! ✨",
-        "adv_closed": "⚙ Nâng cao (Advanced)  ▸",
-        "adv_open": "⚙ Nâng cao (Advanced)  ▾",
-        "play_mode": "Cách chơi trong game",
-        "mode_key": "Bấm phím (A S D F J K L)",
+        "ready_hint": "Sẵn sàng — Chọn bài rồi bấm F9",
+        "ready_loaded": "Sẵn sàng — Bấm F9 để phát!",
+        "adv_closed": "⚙ Cài đặt  ▸",
+        "adv_open": "⚙ Cài đặt  ▾",
+        "play_mode": "Nhập liệu:",
+        "mode_key": "Phím (A–L)",
         "mode_click": "Click 7 nốt",
-        "cal_btn": "🎯 Chấm vị trí 7 nốt",
+        "cal_btn": "Chấm 7 nốt",
         "cal_done": "✓ Đã lưu 7 nốt",
         "cal_pending": "Chưa chấm ({n}/7)",
         "speed": "Tốc độ: {v:.2f}x",
-        "sustain_opt": "Giữ nốt kéo dài (Sustain)",
-        "humanize_opt": "Chơi mượt tự nhiên (Humanize)",
-        "delay": "Đếm ngược trước khi đánh (giây):",
-        "midi_track": "Âm chính (MIDI):",
-        "no_midi": "Chưa chọn file MIDI",
-        "admin_ok": "✓ Đang chạy quyền Admin",
-        "admin_warn": "⚠ Chưa chạy quyền Admin (dùng run.bat nếu game không nhận phím)",
+        "sustain_opt": "Giữ nốt (Sustain)",
+        "humanize_opt": "Tự nhiên (Humanize)",
+        "delay": "Đếm ngược:",
+        "midi_track": "Track:",
+        "no_midi": "Chưa nạp MIDI",
+        "admin_ok": "✓ Quyền Admin",
+        "admin_warn": "⚠ Chạy quyền Admin nếu game không nhận phím",
         "dlg_pick_title": "Chọn file nhạc MIDI",
         "dlg_midi_type": "File nhạc MIDI",
         "notice": "Thông báo",
@@ -119,80 +119,74 @@ STRINGS = {
         "countdown": "Click vào game ngay! Bắt đầu sau {sec}s...",
         "finished": "✓ Đã phát xong bài! ♪",
         "hitting": "♪ Đang gõ: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
-        "sync_closed": "🤝 Sync (2+ người)  ▸",
-        "sync_open": "🤝 Sync (2+ người)  ▾",
-        "sync_on_closed": "🤝 Sync: BẬT  ▸",
-        "sync_on_open": "🤝 Sync: BẬT  ▾",
+        "sync_closed": "⏱ Sync (Duet)  ▸",
+        "sync_open": "⏱ Sync (Duet)  ▾",
+        "sync_on_closed": "⏱ Sync: BẬT  ▸",
+        "sync_on_open": "⏱ Sync: BẬT  ▾",
         "sync_enable": "Đồng bộ giờ Internet (NTP)",
-        "sync_status_idle": "Chưa đồng bộ NTP",
-        "sync_status_syncing": "⏳ Đang lấy giờ...",
-        "sync_status_ok": "✓ NTP ±{ms}ms",
-        "sync_status_err": "⚠ Offline (giờ máy)",
+        "sync_status_idle": "Chưa đồng bộ",
+        "sync_status_syncing": "Đang lấy giờ...",
+        "sync_status_ok": "✓ ±{ms}ms",
+        "sync_status_err": "⚠ Offline",
         "sync_slot_label": "Mốc giờ:",
         "sync_slot_15": "Mỗi 15s (:00/:15/:30/:45)",
         "sync_slot_30": "Mỗi 30s (:00/:30)",
         "sync_slot_60": "Mỗi 60s (:00)",
         "sync_slot_custom": "Tự nhập (MM:SS)",
         "sync_offset_label": "Bù ping (ms):",
-        "sync_duet_opt": "Giữ nhịp & tông chung cho nhiều track (Duet)",
-        "sync_hint": "ℹ Bật Sync sẽ tự tắt Humanize để tránh trôi nhịp. Cả 2 bấm F9 trước mốc giờ!",
-        "sync_waiting": "🤝 Chờ {target} — Click vào game!",
-        "sync_syncing_wait": "⏳ Đang đồng bộ giờ NTP...",
-        "sync_bad_time": "⚠ Giờ không hợp lệ! Nhập MM:SS hoặc HH:MM:SS.",
-        "sync_intro_wait": "♪ Chờ vào track (Intro)...",
-        "auto_focus_opt": "Tự động focus cửa sổ game (Petit Planet)",
-        "game_window_label": "Tên game:",
-        "focused_countdown": "🎯 Đã focus {win}! Bắt đầu sau {sec}s...",
-        "update_avail": "✨ Có bản mới {tag}!",
+        "sync_waiting": "Chờ {target}...",
+        "sync_syncing_wait": "Đang đồng bộ giờ NTP...",
+        "sync_bad_time": "⚠ Giờ không hợp lệ (MM:SS).",
+        "sync_intro_wait": "♪ Chờ vào track...",
+        "focused_countdown": "Đã focus {win} · Bắt đầu sau {sec}s...",
+        "update_avail": "Có bản mới {tag}",
         "update_btn": "⬆ Cập nhật",
-        "check_update_btn": "↻ Kiểm tra cập nhật",
-        "checking_update": "⏳ Đang kiểm tra bản mới...",
-        "up_to_date": "✓ Đang dùng bản mới nhất (v{ver})",
-        "update_check_err": "⚠ Không kiểm tra được bản mới.",
+        "checking_update": "Đang kiểm tra...",
+        "up_to_date": "✓ Mới nhất",
+        "update_check_err": "⚠ Lỗi mạng",
         "updating_dl": "⬇ Đang tải {tag}... {pct:.0f}%",
         "updating_restart": "✓ Tải xong! Đang khởi động lại...",
         "update_err": "Lỗi cập nhật",
-        "update_browser_opened": "🌐 Đã mở trang tải bản {tag} trên trình duyệt!",
+        "update_browser_opened": "Đã mở trang tải {tag}!",
         "all_tracks_skyline": "★ Gộp tất cả track (Giai điệu chính)",
-        "transpose_label": "Chuyển tông:",
+        "transpose_label": "Tông:",
         "transpose_auto": "Tự động ({sh})",
-        "melody_filter_opt": "Lọc giai điệu chính (bỏ hợp âm/đệm)",
-        "loaded_info_key": "Đã nạp {n} nốt · ~{dur} · Tông {sh}",
+        "loaded_info_key": "{n} nốt · ~{dur} · Tông {sh}",
     },
     "en": {
         "title": "PetitPlanet-MidiPlayer",
-        "pin_on": "📌 On Top",
-        "pin_off": "📌 Pin: Off",
-        "choose_btn": "📂 Upload",
-        "library_label": "🎼 Built-in:",
+        "pin_on": "On Top",
+        "pin_off": "Pin: Off",
+        "choose_btn": "+ Upload MIDI",
+        "library_label": "Built-in:",
         "library_hint": "Pick a built-in MIDI...",
-        "no_builtin": "No files in midi/ folder",
+        "no_builtin": "No files in midi/",
         "no_file": "No MIDI selected",
-        "midi_hint": "Supports MIDI files (.mid, .midi)",
+        "midi_hint": "Supports .mid, .midi",
         "preview": "Preview",
         "stop_preview": "Stop",
         "play_btn": "▶ Start (F9)",
         "pause_btn": "⏸ Pause (F9)",
         "resume_btn": "▶ Resume (F9)",
         "stop_btn": "■ Stop (F10)",
-        "ready_hint": "Ready — Pick a MIDI and press F9 ✨",
-        "ready_loaded": "Ready — Press F9 then click the game! ✨",
-        "adv_closed": "⚙ Advanced  ▸",
-        "adv_open": "⚙ Advanced  ▾",
-        "play_mode": "Input mode in game",
-        "mode_key": "Key press (A S D F J K L)",
+        "ready_hint": "Ready — Pick a MIDI and press F9",
+        "ready_loaded": "Ready — Press F9 to play!",
+        "adv_closed": "⚙ Settings  ▸",
+        "adv_open": "⚙ Settings  ▾",
+        "play_mode": "Input:",
+        "mode_key": "Keys (A–L)",
         "mode_click": "Click 7 notes",
-        "cal_btn": "🎯 Calibrate 7 notes",
+        "cal_btn": "Calibrate 7 notes",
         "cal_done": "✓ 7 notes saved",
         "cal_pending": "Not set ({n}/7)",
         "speed": "Speed: {v:.2f}x",
-        "sustain_opt": "Hold long notes (Sustain)",
-        "humanize_opt": "Natural feel (Humanize)",
-        "delay": "Countdown before start (sec):",
-        "midi_track": "Main Track (MIDI):",
+        "sustain_opt": "Sustain",
+        "humanize_opt": "Humanize",
+        "delay": "Countdown:",
+        "midi_track": "Track:",
         "no_midi": "No MIDI loaded",
-        "admin_ok": "✓ Running as Administrator",
-        "admin_warn": "⚠ Not Admin (use run.bat if game ignores keys)",
+        "admin_ok": "✓ Administrator",
+        "admin_warn": "⚠ Run as Admin if game ignores keys",
         "dlg_pick_title": "Select MIDI File",
         "dlg_midi_type": "MIDI Music File",
         "notice": "Notice",
@@ -219,80 +213,74 @@ STRINGS = {
         "countdown": "Click into game now! Starting in {sec}s...",
         "finished": "✓ Finished playing! ♪",
         "hitting": "♪ Playing: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
-        "sync_closed": "🤝 Sync (Duet)  ▸",
-        "sync_open": "🤝 Sync (Duet)  ▾",
-        "sync_on_closed": "🤝 Sync: ON  ▸",
-        "sync_on_open": "🤝 Sync: ON  ▾",
+        "sync_closed": "⏱ Sync (Duet)  ▸",
+        "sync_open": "⏱ Sync (Duet)  ▾",
+        "sync_on_closed": "⏱ Sync: ON  ▸",
+        "sync_on_open": "⏱ Sync: ON  ▾",
         "sync_enable": "Internet Clock Sync (NTP)",
-        "sync_status_idle": "NTP not synced",
-        "sync_status_syncing": "⏳ Syncing NTP...",
-        "sync_status_ok": "✓ NTP ±{ms}ms",
-        "sync_status_err": "⚠ Offline (local)",
+        "sync_status_idle": "Not synced",
+        "sync_status_syncing": "Syncing...",
+        "sync_status_ok": "✓ ±{ms}ms",
+        "sync_status_err": "⚠ Offline",
         "sync_slot_label": "Start slot:",
         "sync_slot_15": "Every 15s (:00/:15/:30/:45)",
         "sync_slot_30": "Every 30s (:00/:30)",
         "sync_slot_60": "Every 60s (:00)",
         "sync_slot_custom": "Custom (MM:SS)",
         "sync_offset_label": "Ping offset (ms):",
-        "sync_duet_opt": "Shared timing & key across tracks (Duet)",
-        "sync_hint": "ℹ Sync auto-disables Humanize to prevent drift. Both press F9 before target time!",
-        "sync_waiting": "🤝 Waiting {target} — Click game!",
-        "sync_syncing_wait": "⏳ Syncing NTP clock...",
-        "sync_bad_time": "⚠ Invalid time! Enter MM:SS or HH:MM:SS.",
+        "sync_waiting": "Waiting {target}...",
+        "sync_syncing_wait": "Syncing NTP clock...",
+        "sync_bad_time": "⚠ Invalid time (MM:SS).",
         "sync_intro_wait": "♪ Waiting for track intro...",
-        "auto_focus_opt": "Auto-focus game window (Petit Planet)",
-        "game_window_label": "Game title:",
-        "focused_countdown": "🎯 Focused {win}! Starting in {sec}s...",
-        "update_avail": "✨ Update {tag} available!",
+        "focused_countdown": "Focused {win} · Starting in {sec}s...",
+        "update_avail": "Update {tag} available",
         "update_btn": "⬆ Update",
-        "check_update_btn": "↻ Check Updates",
-        "checking_update": "⏳ Checking for updates...",
-        "up_to_date": "✓ You're on the latest (v{ver})",
-        "update_check_err": "⚠ Could not check for updates.",
+        "checking_update": "Checking...",
+        "up_to_date": "✓ Latest",
+        "update_check_err": "⚠ Check failed",
         "updating_dl": "⬇ Downloading {tag}... {pct:.0f}%",
-        "updating_restart": "✓ Downloaded! Restarting app...",
+        "updating_restart": "✓ Downloaded! Restarting...",
         "update_err": "Update Error",
-        "update_browser_opened": "🌐 Opened download page for {tag}!",
+        "update_browser_opened": "Opened download page for {tag}!",
         "all_tracks_skyline": "★ All Tracks (Smart Skyline)",
         "transpose_label": "Transpose:",
         "transpose_auto": "Auto ({sh})",
-        "melody_filter_opt": "Smart Melody Filter (strip chords/bass)",
-        "loaded_info_key": "Loaded {n} notes · ~{dur} · Shift {sh}",
+        "loaded_info_key": "{n} notes · ~{dur} · Shift {sh}",
     },
     "zh": {
         "title": "PetitPlanet-MidiPlayer",
-        "pin_on": "📌 置顶",
-        "pin_off": "📌 置顶: 关",
-        "choose_btn": "📂 上传",
-        "library_label": "🎼 内置曲库:",
+        "pin_on": "置顶",
+        "pin_off": "置顶: 关",
+        "choose_btn": "+ 上传 MIDI",
+        "library_label": "内置:",
         "library_hint": "选择内置 MIDI...",
         "no_builtin": "midi/ 文件夹为空",
         "no_file": "尚未选择 MIDI",
-        "midi_hint": "支持 MIDI 文件 (.mid, .midi)",
+        "midi_hint": "支持 .mid, .midi",
         "preview": "Preview",
         "stop_preview": "Stop",
         "play_btn": "▶ 开始 (F9)",
         "pause_btn": "⏸ 暂停 (F9)",
         "resume_btn": "▶ 继续 (F9)",
         "stop_btn": "■ 停止 (F10)",
-        "ready_hint": "就绪 — 选择乐曲后按 F9 ✨",
-        "ready_loaded": "就绪 — 按 F9 后点击游戏窗口! ✨",
-        "adv_closed": "⚙ 高级设置  ▸",
-        "adv_open": "⚙ 高级设置  ▾",
-        "play_mode": "游戏内演奏方式",
-        "mode_key": "按键 (A S D F J K L)",
+        "ready_hint": "就绪 — 选择乐曲后按 F9",
+        "ready_loaded": "就绪 — 按 F9 开始演奏!",
+        "adv_closed": "⚙ 设置  ▸",
+        "adv_open": "⚙ 设置  ▾",
+        "play_mode": "输入:",
+        "mode_key": "按键 (A–L)",
         "mode_click": "点击 7 音符",
-        "cal_btn": "🎯 校准 7 音符位置",
-        "cal_done": "✓ 已保存 7 个音符",
+        "cal_btn": "校准 7 音符",
+        "cal_done": "✓ 已保存 7 音符",
         "cal_pending": "未校准 ({n}/7)",
         "speed": "速度: {v:.2f}x",
-        "sustain_opt": "长音持续按键 (延音)",
-        "humanize_opt": "自然流畅演奏 (人性化)",
-        "delay": "开始前倒计时 (秒):",
-        "midi_track": "主音轨 (MIDI):",
+        "sustain_opt": "延音 (Sustain)",
+        "humanize_opt": "人性化 (Humanize)",
+        "delay": "倒计时 (秒):",
+        "midi_track": "音轨:",
         "no_midi": "未加载 MIDI",
-        "admin_ok": "✓ 已以管理员权限运行",
-        "admin_warn": "⚠ 非管理员 (若游戏无响应请使用 run.bat)",
+        "admin_ok": "✓ 管理员权限",
+        "admin_warn": "⚠ 请以管理员运行",
         "dlg_pick_title": "选择 MIDI 文件",
         "dlg_midi_type": "MIDI 音乐文件",
         "notice": "提示",
@@ -319,80 +307,74 @@ STRINGS = {
         "countdown": "请立即点击游戏窗口! {sec} 秒后开始...",
         "finished": "✓ 演奏完成! ♪",
         "hitting": "♪ 演奏: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
-        "sync_closed": "🤝 同步合奏  ▸",
-        "sync_open": "🤝 同步合奏  ▾",
-        "sync_on_closed": "🤝 同步: 开  ▸",
-        "sync_on_open": "🤝 同步: 开  ▾",
-        "sync_enable": "启用网络时钟同步 (NTP)",
-        "sync_status_idle": "未同步 NTP",
-        "sync_status_syncing": "⏳ 同步中...",
-        "sync_status_ok": "✓ NTP ±{ms}ms",
-        "sync_status_err": "⚠ 离线 (本地时钟)",
+        "sync_closed": "⏱ 同步合奏  ▸",
+        "sync_open": "⏱ 同步合奏  ▾",
+        "sync_on_closed": "⏱ 同步: 开  ▸",
+        "sync_on_open": "⏱ 同步: 开  ▾",
+        "sync_enable": "网络时钟同步 (NTP)",
+        "sync_status_idle": "未同步",
+        "sync_status_syncing": "同步中...",
+        "sync_status_ok": "✓ ±{ms}ms",
+        "sync_status_err": "⚠ 离线",
         "sync_slot_label": "开始时间:",
         "sync_slot_15": "每 15 秒 (:00/:15/:30/:45)",
         "sync_slot_30": "每 30 秒 (:00/:30)",
         "sync_slot_60": "每 60 秒 (:00)",
         "sync_slot_custom": "自定义 (MM:SS)",
         "sync_offset_label": "延迟补偿 (ms):",
-        "sync_duet_opt": "多音轨保持统一节奏与调性 (合奏)",
-        "sync_hint": "ℹ 同步模式会自动关闭人性化以防跑拍。双方在目标时间前按 F9 即可!",
-        "sync_waiting": "🤝 等待 {target} — 点击游戏窗口!",
-        "sync_syncing_wait": "⏳ 正在同步 NTP 时钟...",
-        "sync_bad_time": "⚠ 时间格式无效! 请输入 MM:SS 或 HH:MM:SS。",
+        "sync_waiting": "等待 {target}...",
+        "sync_syncing_wait": "正在同步 NTP 时钟...",
+        "sync_bad_time": "⚠ 时间无效 (MM:SS)。",
         "sync_intro_wait": "♪ 等待前奏入拍...",
-        "auto_focus_opt": "开始时自动聚焦游戏窗口 (星布谷地)",
-        "game_window_label": "窗口名称:",
-        "focused_countdown": "🎯 已聚焦 {win}! {sec} 秒后开始...",
-        "update_avail": "✨ 发现新版本 {tag}!",
-        "update_btn": "⬆ 立即更新",
-        "check_update_btn": "↻ 检查更新",
-        "checking_update": "⏳ 正在检查更新...",
-        "up_to_date": "✓ 已是最新版本 (v{ver})",
-        "update_check_err": "⚠ 检查更新失败。",
+        "focused_countdown": "已聚焦 {win} · {sec} 秒后开始...",
+        "update_avail": "发现新版本 {tag}",
+        "update_btn": "⬆ 更新",
+        "checking_update": "检查中...",
+        "up_to_date": "✓ 已最新",
+        "update_check_err": "⚠ 检查失败",
         "updating_dl": "⬇ 正在下载 {tag}... {pct:.0f}%",
         "updating_restart": "✓ 下载完成! 正在重启...",
         "update_err": "更新失败",
-        "update_browser_opened": "🌐 已在浏览器打开 {tag} 下载页!",
-        "all_tracks_skyline": "★ 合并所有音轨 (智能主旋律)",
-        "transpose_label": "移调 (Transpose):",
+        "update_browser_opened": "已打开 {tag} 下载页!",
+        "all_tracks_skyline": "★ 合并所有音轨 (主旋律)",
+        "transpose_label": "移调:",
         "transpose_auto": "自动 ({sh})",
-        "melody_filter_opt": "智能提取主旋律 (过滤伴奏/和弦)",
-        "loaded_info_key": "已加载 {n} 音符 · ~{dur} · 移调 {sh}",
+        "loaded_info_key": "{n} 音符 · ~{dur} · 移调 {sh}",
     },
     "ja": {
         "title": "PetitPlanet-MidiPlayer",
-        "pin_on": "📌 最前面",
-        "pin_off": "📌 固定: オフ",
-        "choose_btn": "📂 開く",
-        "library_label": "🎼 内蔵曲:",
+        "pin_on": "最前面",
+        "pin_off": "固定: オフ",
+        "choose_btn": "+ MIDI を開く",
+        "library_label": "内蔵:",
         "library_hint": "内蔵 MIDI を選択...",
         "no_builtin": "midi/ フォルダが空です",
         "no_file": "MIDI 未選択",
-        "midi_hint": "MIDI ファイル対応 (.mid, .midi)",
+        "midi_hint": ".mid, .midi 対応",
         "preview": "Preview",
         "stop_preview": "Stop",
         "play_btn": "▶ 開始 (F9)",
         "pause_btn": "⏸ 一時停止 (F9)",
         "resume_btn": "▶ 再開 (F9)",
         "stop_btn": "■ 停止 (F10)",
-        "ready_hint": "準備完了 — 曲を選んで F9 ✨",
-        "ready_loaded": "準備完了 — F9 を押してゲームをクリック! ✨",
-        "adv_closed": "⚙ 詳細設定  ▸",
-        "adv_open": "⚙ 詳細設定  ▾",
-        "play_mode": "ゲーム内の操作方法",
-        "mode_key": "キー入力 (A S D F J K L)",
+        "ready_hint": "準備完了 — 曲を選んで F9",
+        "ready_loaded": "準備完了 — F9 で演奏開始!",
+        "adv_closed": "⚙ 設定  ▸",
+        "adv_open": "⚙ 設定  ▾",
+        "play_mode": "入力:",
+        "mode_key": "キー (A–L)",
         "mode_click": "7 音クリック",
-        "cal_btn": "🎯 7 音の位置を設定",
-        "cal_done": "✓ 7 音を保存済み",
+        "cal_btn": "7 音の位置設定",
+        "cal_done": "✓ 7 音保存済",
         "cal_pending": "未設定 ({n}/7)",
         "speed": "速度: {v:.2f}x",
-        "sustain_opt": "長い音を押し続ける (サステイン)",
-        "humanize_opt": "自然な演奏感 (ヒューマナイズ)",
-        "delay": "開始前カウントダウン (秒):",
-        "midi_track": "メイントラック (MIDI):",
+        "sustain_opt": "サステイン",
+        "humanize_opt": "ヒューマナイズ",
+        "delay": "カウントダウン:",
+        "midi_track": "トラック:",
         "no_midi": "MIDI 未読込",
-        "admin_ok": "✓ 管理者権限で実行中",
-        "admin_warn": "⚠ 管理者権限なし (反応しない場合は run.bat を使用)",
+        "admin_ok": "✓ 管理者権限",
+        "admin_warn": "⚠ 管理者として実行してください",
         "dlg_pick_title": "MIDI ファイルを選択",
         "dlg_midi_type": "MIDI 音楽ファイル",
         "notice": "お知らせ",
@@ -419,14 +401,14 @@ STRINGS = {
         "countdown": "今すぐゲームをクリック! {sec} 秒後に開始...",
         "finished": "✓ 演奏完了! ♪",
         "hitting": "♪ 演奏中: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
-        "sync_closed": "🤝 同期合奏  ▸",
-        "sync_open": "🤝 同期合奏  ▾",
-        "sync_on_closed": "🤝 同期: ON  ▸",
-        "sync_on_open": "🤝 同期: ON  ▾",
+        "sync_closed": "⏱ 同期合奏  ▸",
+        "sync_open": "⏱ 同期合奏  ▾",
+        "sync_on_closed": "⏱ 同期: ON  ▸",
+        "sync_on_open": "⏱ 同期: ON  ▾",
         "sync_enable": "ネット時刻同期 (NTP)",
-        "sync_status_idle": "NTP 未同期",
-        "sync_status_syncing": "⏳ 同期中...",
-        "sync_status_ok": "✓ NTP ±{ms}ms",
+        "sync_status_idle": "未同期",
+        "sync_status_syncing": "同期中...",
+        "sync_status_ok": "✓ ±{ms}ms",
         "sync_status_err": "⚠ オフライン",
         "sync_slot_label": "開始時刻:",
         "sync_slot_15": "15秒ごと (:00/:15/:30/:45)",
@@ -434,65 +416,59 @@ STRINGS = {
         "sync_slot_60": "60秒ごと (:00)",
         "sync_slot_custom": "指定時刻 (MM:SS)",
         "sync_offset_label": "遅延補正 (ms):",
-        "sync_duet_opt": "複数トラックで共通テンポ・キーを維持 (合奏)",
-        "sync_hint": "ℹ 同期時はズレ防止のためヒューマナイズ無効。2人とも開始時刻前に F9!",
-        "sync_waiting": "🤝 {target} 待機中 — ゲームをクリック!",
-        "sync_syncing_wait": "⏳ NTP 時刻を同期中...",
-        "sync_bad_time": "⚠ 時刻が無効です! MM:SS または HH:MM:SS で入力。",
+        "sync_waiting": "{target} 待機中...",
+        "sync_syncing_wait": "NTP 時刻を同期中...",
+        "sync_bad_time": "⚠ 時刻が無効 (MM:SS)。",
         "sync_intro_wait": "♪ イントロ待機中...",
-        "auto_focus_opt": "開始時にゲーム画面へ自動フォーカス",
-        "game_window_label": "ウィンドウ:",
-        "focused_countdown": "🎯 {win} にフォーカス済! {sec} 秒後に開始...",
-        "update_avail": "✨ 最新版 {tag} があります!",
+        "focused_countdown": "{win} フォーカス済 · {sec} 秒後に開始...",
+        "update_avail": "最新版 {tag} あり",
         "update_btn": "⬆ 更新",
-        "check_update_btn": "↻ 更新確認",
-        "checking_update": "⏳ 更新を確認中...",
-        "up_to_date": "✓ 最新版です (v{ver})",
-        "update_check_err": "⚠ 更新を確認できませんでした。",
+        "checking_update": "確認中...",
+        "up_to_date": "✓ 最新版",
+        "update_check_err": "⚠ 確認失敗",
         "updating_dl": "⬇ {tag} ダウンロード中... {pct:.0f}%",
         "updating_restart": "✓ 完了! 再起動しています...",
         "update_err": "更新エラー",
-        "update_browser_opened": "🌐 {tag} のダウンロードページを開きました!",
-        "all_tracks_skyline": "★ 全トラック統合 (主旋律抽出)",
-        "transpose_label": "移調 (Transpose):",
+        "update_browser_opened": "{tag} のページを開きました!",
+        "all_tracks_skyline": "★ 全トラック統合 (主旋律)",
+        "transpose_label": "移調:",
         "transpose_auto": "自動 ({sh})",
-        "melody_filter_opt": "主旋律フィルター (伴奏・和音を除去)",
-        "loaded_info_key": "{n} 音読込 · ~{dur} · 移調 {sh}",
+        "loaded_info_key": "{n} 音 · ~{dur} · 移調 {sh}",
     },
     "ko": {
         "title": "PetitPlanet-MidiPlayer",
-        "pin_on": "📌 항상 위",
-        "pin_off": "📌 고정: 끔",
-        "choose_btn": "📂 업로드",
-        "library_label": "🎼 기본 곡:",
+        "pin_on": "항상 위",
+        "pin_off": "고정: 끔",
+        "choose_btn": "+ MIDI 열기",
+        "library_label": "기본 곡:",
         "library_hint": "내장 MIDI 선택...",
         "no_builtin": "midi/ 폴더가 비어 있음",
         "no_file": "MIDI 선택 안 됨",
-        "midi_hint": "MIDI 파일 지원 (.mid, .midi)",
+        "midi_hint": ".mid, .midi 지원",
         "preview": "Preview",
         "stop_preview": "Stop",
         "play_btn": "▶ 시작 (F9)",
         "pause_btn": "⏸ 일시정지 (F9)",
         "resume_btn": "▶ 계속 (F9)",
         "stop_btn": "■ 정지 (F10)",
-        "ready_hint": "준비 완료 — 곡 선택 후 F9 ✨",
-        "ready_loaded": "준비 완료 — F9 를 누르고 게임 클릭! ✨",
-        "adv_closed": "⚙ 고급 설정  ▸",
-        "adv_open": "⚙ 고급 설정  ▾",
-        "play_mode": "게임 내 입력 방식",
-        "mode_key": "키 입력 (A S D F J K L)",
+        "ready_hint": "준비 완료 — 곡 선택 후 F9",
+        "ready_loaded": "준비 완료 — F9 로 연주 시작!",
+        "adv_closed": "⚙ 설정  ▸",
+        "adv_open": "⚙ 설정  ▾",
+        "play_mode": "입력:",
+        "mode_key": "키 (A–L)",
         "mode_click": "7음 클릭",
-        "cal_btn": "🎯 7음 위치 지정",
+        "cal_btn": "7음 위치 지정",
         "cal_done": "✓ 7음 저장됨",
         "cal_pending": "미지정 ({n}/7)",
         "speed": "속도: {v:.2f}x",
-        "sustain_opt": "긴 음표 길게 누르기 (서스테인)",
-        "humanize_opt": "자연스러운 연주감 (휴머나이즈)",
-        "delay": "시작 전 카운트다운 (초):",
-        "midi_track": "메인 트랙 (MIDI):",
+        "sustain_opt": "서스테인",
+        "humanize_opt": "휴머나이즈",
+        "delay": "카운트다운:",
+        "midi_track": "트랙:",
         "no_midi": "MIDI 없음",
-        "admin_ok": "✓ 관리자 권한으로 실행 중",
-        "admin_warn": "⚠ 관리자 권한 아님 (키 입력 안 되면 run.bat 사용)",
+        "admin_ok": "✓ 관리자 권한",
+        "admin_warn": "⚠ 관리자 권한으로 실행하세요",
         "dlg_pick_title": "MIDI 파일 선택",
         "dlg_midi_type": "MIDI 음악 파일",
         "notice": "알림",
@@ -519,14 +495,14 @@ STRINGS = {
         "countdown": "지금 게임 창을 클릭하세요! {sec}초 후 시작...",
         "finished": "✓ 연주 완료! ♪",
         "hitting": "♪ 연주 중: [ {key} ] · {idx}/{total} ({pct:.0f}%)",
-        "sync_closed": "🤝 합주 동기화  ▸",
-        "sync_open": "🤝 합주 동기화  ▾",
-        "sync_on_closed": "🤝 동기화: ON  ▸",
-        "sync_on_open": "🤝 동기화: ON  ▾",
+        "sync_closed": "⏱ 합주 동기화  ▸",
+        "sync_open": "⏱ 합주 동기화  ▾",
+        "sync_on_closed": "⏱ 동기화: ON  ▸",
+        "sync_on_open": "⏱ 동기화: ON  ▾",
         "sync_enable": "인터넷 시계 동기화 (NTP)",
-        "sync_status_idle": "NTP 미동기화",
-        "sync_status_syncing": "⏳ 동기화 중...",
-        "sync_status_ok": "✓ NTP ±{ms}ms",
+        "sync_status_idle": "미동기화",
+        "sync_status_syncing": "동기화 중...",
+        "sync_status_ok": "✓ ±{ms}ms",
         "sync_status_err": "⚠ 오프라인",
         "sync_slot_label": "시작 시각:",
         "sync_slot_15": "15초마다 (:00/:15/:30/:45)",
@@ -534,29 +510,23 @@ STRINGS = {
         "sync_slot_60": "60초마다 (:00)",
         "sync_slot_custom": "직접 입력 (MM:SS)",
         "sync_offset_label": "핑 보정 (ms):",
-        "sync_duet_opt": "멀티 트랙 공통 타이밍·키 유지 (합주)",
-        "sync_hint": "ℹ 동기화 시 박자 밀림 방지를 위해 휴머나이즈 자동 해제. 목표 시각 전 F9!",
-        "sync_waiting": "🤝 {target} 대기 중 — 게임 클릭!",
-        "sync_syncing_wait": "⏳ NTP 시계 동기화 중...",
-        "sync_bad_time": "⚠ 잘못된 시각! MM:SS 또는 HH:MM:SS 로 입력.",
+        "sync_waiting": "{target} 대기 중...",
+        "sync_syncing_wait": "NTP 시계 동기화 중...",
+        "sync_bad_time": "⚠ 잘못된 시각 (MM:SS).",
         "sync_intro_wait": "♪ 인트로 대기 중...",
-        "auto_focus_opt": "시작 시 게임 창 자동 포커스",
-        "game_window_label": "게임 이름:",
-        "focused_countdown": "🎯 {win} 포커스 완료! {sec}초 후 시작...",
-        "update_avail": "✨ 새 버전 {tag} 출시!",
+        "focused_countdown": "{win} 포커스 완료 · {sec}초 후 시작...",
+        "update_avail": "새 버전 {tag} 출시",
         "update_btn": "⬆ 업데이트",
-        "check_update_btn": "↻ 업데이트 확인",
-        "checking_update": "⏳ 업데이트 확인 중...",
-        "up_to_date": "✓ 최신 버전입니다 (v{ver})",
-        "update_check_err": "⚠ 업데이트를 확인할 수 없습니다.",
+        "checking_update": "확인 중...",
+        "up_to_date": "✓ 최신 버전",
+        "update_check_err": "⚠ 확인 실패",
         "updating_dl": "⬇ {tag} 다운로드 중... {pct:.0f}%",
-        "updating_restart": "✓ 완료! 앱을 재시작합니다...",
+        "updating_restart": "✓ 완료! 재시작 중...",
         "update_err": "업데이트 오류",
-        "update_browser_opened": "🌐 브라우저에서 {tag} 다운로드 페이지를 열었습니다!",
-        "all_tracks_skyline": "★ 전체 트랙 병합 (스마트 멜로디)",
-        "transpose_label": "조바꿈 (Transpose):",
+        "update_browser_opened": "{tag} 다운로드 페이지를 열었습니다!",
+        "all_tracks_skyline": "★ 전체 트랙 병합 (멜로디)",
+        "transpose_label": "조바꿈:",
         "transpose_auto": "자동 ({sh})",
-        "melody_filter_opt": "멜로디 필터 (반주/화음 제거)",
         "loaded_info_key": "{n}개 음표 · ~{dur} · 조바꿈 {sh}",
     },
 }
@@ -617,6 +587,26 @@ def _rounded_rect_points(x1: float, y1: float, x2: float, y2: float, r: float) -
     ]
 
 
+_DPI_SCALE = 1.0
+
+
+def _enable_dpi_awareness() -> None:
+    if sys.platform != "win32":
+        return
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        try:
+            ctypes.windll.user32.SetProcessDPIAware()
+        except Exception:
+            pass
+
+
+def _sx(px: int) -> int:
+    """Scale pixel geometry cleanly for HiDPI Windows displays."""
+    return max(1, int(round(px * _DPI_SCALE)))
+
+
 class CuteButton(tk.Canvas):
     """Pill-shaped cute button drawn on Canvas with hover feedback."""
 
@@ -639,8 +629,8 @@ class CuteButton(tk.Canvas):
     ):
         super().__init__(
             parent,
-            height=height,
-            width=width if width is not None else 120,
+            height=_sx(height),
+            width=_sx(width) if width is not None else _sx(120),
             bg=parent_bg,
             highlightthickness=0,
             bd=0,
@@ -652,7 +642,7 @@ class CuteButton(tk.Canvas):
         self._hover_color = hover_color
         self._fg_color = fg_color
         self._border_color = border_color
-        self._radius = radius
+        self._radius = _sx(radius)
         self._font = font
         self._icon = icon
         self._enabled = enabled
@@ -848,6 +838,55 @@ class CuteSlider(tk.Canvas):
         self.create_oval(kx - 2.5, cy - 2.5, kx + 2.5, cy + 2.5, fill=THEME["card_inner"], outline="")
 
 
+class CuteNoteBar(tk.Canvas):
+    """Compact 7-note live visualizer (A S D F J K L) matching Petit Planet's 7-key instrument."""
+
+    def __init__(self, parent: tk.Misc, parent_bg: str = THEME["bg"], height: int = 24):
+        super().__init__(
+            parent,
+            height=_sx(height),
+            bg=parent_bg,
+            highlightthickness=0,
+            bd=0,
+        )
+        self._active_key: str | None = None
+        self.bind("<Configure>", lambda _e: self._redraw())
+        self._redraw()
+
+    def set_active(self, key: str | None) -> None:
+        up = key.upper() if key else None
+        if up == self._active_key:
+            return
+        self._active_key = up
+        self._redraw()
+
+    def _redraw(self) -> None:
+        self.delete("all")
+        w = max(self.winfo_width(), _sx(320))
+        h = max(self.winfo_height(), _sx(24))
+        gap = _sx(6)
+        n = len(KEY_ORDER)
+        pill_w = (w - gap * (n - 1) - 2) / n
+        r = min(h / 2 - 1, _sx(10))
+
+        for i, key in enumerate(KEY_ORDER):
+            x1 = 1 + i * (pill_w + gap)
+            x2 = x1 + pill_w
+            active = key == self._active_key
+            fill = THEME["gold"] if active else THEME["card_inner"]
+            outline = THEME["ink"] if active else THEME["border"]
+            fg = THEME["gold_text"] if active else THEME["muted"]
+            pts = _rounded_rect_points(x1, 1, x2, h - 1, r)
+            self.create_polygon(pts, smooth=True, fill=fill, outline=outline, width=1.4 if active else 1.0)
+            self.create_text(
+                (x1 + x2) / 2,
+                h / 2,
+                text=key,
+                fill=fg,
+                font=("Segoe UI", 8, "bold"),
+            )
+
+
 class CuteCard(tk.Frame):
     """Soft rounded-look container card using subtle border & warm beige fill."""
 
@@ -886,6 +925,8 @@ class AutoPlayerApp:
         self.sync_duet_timing = True
         self.auto_focus_game = True
         self.game_window_filter = ", ".join(DEFAULT_GAME_KEYWORDS[:3])
+        self.recent_files: list[str] = []
+        self.last_file: str = ""
         self.click_positions: dict[str, list[int]] = self._load_config()
         self.root.title(self._t("title"))
 
@@ -914,9 +955,12 @@ class AutoPlayerApp:
         self._f10_was_down = False
 
         self._build_ui()
+        if self.last_file and os.path.exists(self.last_file):
+            self._load_midi_file(self.last_file, save_recent=False)
         self._fit_window()
         if self.sync_enabled:
             self._trigger_ntp_sync()
+            self._ensure_sync_clock_running()
         self.root.after(1200, lambda: self._check_update_async(silent=True))
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self._poll_hotkeys()
@@ -951,8 +995,9 @@ class AutoPlayerApp:
 
     def _fit_window(self) -> None:
         self.root.update_idletasks()
+        req_w = max(_sx(410), self.root.winfo_reqwidth())
         req_h = self.root.winfo_reqheight()
-        self.root.geometry(f"410x{req_h}")
+        self.root.geometry(f"{req_w}x{req_h}")
 
     def _t(self, msg_key: str, **kwargs) -> str:
         tmpl = STRINGS.get(self.lang, STRINGS["vi"]).get(msg_key, msg_key)
@@ -983,6 +1028,12 @@ class AutoPlayerApp:
                     gw = str(data.get("game_window_filter", "")).strip()
                     if gw:
                         self.game_window_filter = gw
+                    rec = data.get("recent_files", [])
+                    if isinstance(rec, list):
+                        self.recent_files = [str(p) for p in rec if isinstance(p, str) and os.path.exists(p)][:8]
+                    lf = str(data.get("last_file", "")).strip()
+                    if lf and os.path.exists(lf):
+                        self.last_file = lf
                     return data.get("click_positions", {})
             except Exception:
                 pass
@@ -1005,6 +1056,8 @@ class AutoPlayerApp:
                         "sync_duet_timing": self.sync_duet_timing,
                         "auto_focus_game": self.auto_focus_game,
                         "game_window_filter": self.game_window_filter,
+                        "recent_files": self.recent_files[:8],
+                        "last_file": self.last_file,
                     },
                     f,
                     indent=2,
@@ -1060,14 +1113,14 @@ class AutoPlayerApp:
 
         self.lang_btn = CuteButton(
             header,
-            text=f"🌐 {LANG_BADGES.get(self.lang, self.lang.upper())}",
+            text=LANG_BADGES.get(self.lang, self.lang.upper()),
             command=self._toggle_language,
             bg_color=THEME["card"],
             hover_color=THEME["border"],
             fg_color=ink,
             border_color=THEME["border"],
             parent_bg=bg,
-            width=70,
+            width=56,
             height=28,
             radius=14,
             font=("Segoe UI", 8, "bold"),
@@ -1125,7 +1178,7 @@ class AutoPlayerApp:
             hover_color=THEME["gold_hover"],
             fg_color=THEME["gold_text"],
             parent_bg=card_bg,
-            width=96,
+            width=110,
             height=32,
             radius=16,
             font=("Segoe UI", 9, "bold"),
@@ -1172,16 +1225,17 @@ class AutoPlayerApp:
         self.library_label.pack(side="left")
 
         self._builtin_files: dict[str, str] = self._scan_builtin_midis()
-        self.library_var = tk.StringVar(value=self._t("library_hint") if self._builtin_files else self._t("no_builtin"))
+        self._library_map: dict[str, str] = {}
+        self.library_var = tk.StringVar()
         self.library_combo = ttk.Combobox(
             row_lib,
             textvariable=self.library_var,
-            values=list(self._builtin_files.keys()),
-            state="readonly" if self._builtin_files else "disabled",
+            state="readonly",
             style="Cute.TCombobox",
         )
         self.library_combo.pack(side="left", padx=(8, 0), fill="x", expand=True)
         self.library_combo.bind("<<ComboboxSelected>>", self._on_library_select)
+        self._refresh_library_combo()
 
         self.info_label = tk.Label(
             song_card,
@@ -1228,7 +1282,10 @@ class AutoPlayerApp:
         )
         self.stop_btn.pack(side="right")
 
-        self.progress = CuteProgressBar(self.root, parent_bg=bg, height=12)
+        self.note_bar = CuteNoteBar(self.root, parent_bg=bg, height=24)
+        self.note_bar.pack(fill="x", padx=16, pady=(0, 6))
+
+        self.progress = CuteProgressBar(self.root, parent_bg=bg, height=_sx(12))
         self.progress.pack(fill="x", padx=16, pady=(0, 8))
 
         # Highlighted Status & Timer Banner
@@ -1297,10 +1354,10 @@ class AutoPlayerApp:
         )
         self.adv_toggle_btn.pack(side="right", fill="x", expand=True, padx=(6, 0))
 
-        # ── Collapsible Sync Container (Hidden by default) ──────────────────
+        # ── Collapsible Sync Drawer (Compact, 3 clean rows) ───────────────
         self.sync_frame = CuteCard(self.root, bg=card_bg, padx=12, pady=10)
 
-        # Row 1: Enable NTP Sync + Live Internet Clock + Re-sync button
+        # Row 1: Enable NTP Sync + Live Clock & Accuracy + Refresh
         sync_top = tk.Frame(self.sync_frame, bg=card_bg)
         sync_top.pack(fill="x")
 
@@ -1331,21 +1388,27 @@ class AutoPlayerApp:
             fg_color=ink,
             border_color=THEME["border"],
             parent_bg=card_bg,
-            width=28,
-            height=24,
-            radius=12,
+            width=26,
+            height=22,
+            radius=11,
             font=("Segoe UI", 9, "bold"),
         )
         self.ntp_resync_btn.pack(side="right")
 
-        # Row 1b: Live Clock + NTP accuracy badge
-        sync_clk_row = tk.Frame(self.sync_frame, bg=THEME["card_inner"], padx=8, pady=4,
-                                highlightbackground=THEME["border"], highlightthickness=1)
-        sync_clk_row.pack(fill="x", pady=(6, 6))
+        # Row 1b: Clean Live Clock bar
+        sync_clk_row = tk.Frame(
+            self.sync_frame,
+            bg=THEME["card_inner"],
+            padx=10,
+            pady=4,
+            highlightbackground=THEME["border"],
+            highlightthickness=1,
+        )
+        sync_clk_row.pack(fill="x", pady=(6, 8))
 
         self.sync_clock_label = tk.Label(
             sync_clk_row,
-            text="🕒 --:--:--",
+            text="--:--:--",
             bg=THEME["card_inner"],
             fg=ink,
             font=("Consolas", 10, "bold"),
@@ -1361,9 +1424,9 @@ class AutoPlayerApp:
         )
         self.sync_ntp_status_label.pack(side="right")
 
-        # Row 2: Start Slot selector + Next target preview / Custom time entry
+        # Row 2: Start Slot + Next target preview (or Custom entry)
         slot_row = tk.Frame(self.sync_frame, bg=card_bg)
-        slot_row.pack(fill="x", pady=(2, 4))
+        slot_row.pack(fill="x", pady=(0, 6))
 
         self.sync_slot_label = tk.Label(
             slot_row,
@@ -1371,6 +1434,8 @@ class AutoPlayerApp:
             bg=card_bg,
             fg=muted,
             font=("Segoe UI", 8, "bold"),
+            width=11,
+            anchor="w",
         )
         self.sync_slot_label.pack(side="left")
 
@@ -1381,9 +1446,9 @@ class AutoPlayerApp:
             textvariable=self.sync_slot_var,
             state="readonly",
             style="Cute.TCombobox",
-            width=21,
+            width=19,
         )
-        self.sync_slot_combo.pack(side="left", padx=(6, 6), fill="x", expand=True)
+        self.sync_slot_combo.pack(side="left", padx=(4, 6), fill="x", expand=True)
         self.sync_slot_combo.bind("<<ComboboxSelected>>", self._on_sync_slot_change)
 
         self.sync_target_preview = tk.Label(
@@ -1395,7 +1460,7 @@ class AutoPlayerApp:
         )
         self.sync_target_preview.pack(side="right")
 
-        # Custom target entry row (shown only when "custom" slot is chosen)
+        # Custom time row (only shown when "custom" is selected)
         self.sync_custom_row = tk.Frame(self.sync_frame, bg=card_bg)
         self.sync_custom_var = tk.StringVar(value="")
         self.sync_custom_entry = tk.Entry(
@@ -1410,23 +1475,7 @@ class AutoPlayerApp:
             highlightbackground=THEME["border"],
             highlightthickness=1,
         )
-        self.sync_custom_entry.pack(side="left")
-
-        self.sync_custom_minus_btn = CuteButton(
-            self.sync_custom_row,
-            text="-15s",
-            command=lambda: self._nudge_custom_time(-15),
-            bg_color=THEME["card_inner"],
-            hover_color=THEME["gold_hover"],
-            fg_color=ink,
-            border_color=THEME["border"],
-            parent_bg=card_bg,
-            width=46,
-            height=24,
-            radius=12,
-            font=("Segoe UI", 8, "bold"),
-        )
-        self.sync_custom_minus_btn.pack(side="left", padx=(6, 4))
+        self.sync_custom_entry.pack(side="left", padx=(78, 6))
 
         self.sync_custom_plus_btn = CuteButton(
             self.sync_custom_row,
@@ -1437,16 +1486,16 @@ class AutoPlayerApp:
             fg_color=ink,
             border_color=THEME["border"],
             parent_bg=card_bg,
-            width=46,
-            height=24,
-            radius=12,
+            width=44,
+            height=22,
+            radius=11,
             font=("Segoe UI", 8, "bold"),
         )
         self.sync_custom_plus_btn.pack(side="left")
 
-        # Row 3: Ping Offset (ms) with live -20 / +20 nudge buttons
+        # Row 3: Ping Offset (single clean spinbox, step 20ms)
         off_row = tk.Frame(self.sync_frame, bg=card_bg)
-        off_row.pack(fill="x", pady=(4, 4))
+        off_row.pack(fill="x", pady=(0, 2))
 
         self.sync_offset_label = tk.Label(
             off_row,
@@ -1457,31 +1506,15 @@ class AutoPlayerApp:
         )
         self.sync_offset_label.pack(side="left")
 
-        self.sync_offset_plus = CuteButton(
-            off_row,
-            text="+20",
-            command=lambda: self._nudge_offset(20),
-            bg_color=THEME["card_inner"],
-            hover_color=THEME["gold_hover"],
-            fg_color=ink,
-            border_color=THEME["border"],
-            parent_bg=card_bg,
-            width=40,
-            height=24,
-            radius=12,
-            font=("Segoe UI", 8, "bold"),
-        )
-        self.sync_offset_plus.pack(side="right")
-
         self.sync_offset_var = tk.IntVar(value=self.sync_offset_ms)
         self.sync_offset_spin = tk.Spinbox(
             off_row,
             from_=-500,
             to=500,
-            increment=10,
+            increment=20,
             textvariable=self.sync_offset_var,
             command=self._on_offset_change,
-            width=5,
+            width=6,
             bg=THEME["card_inner"],
             fg=ink,
             buttonbackground=THEME["border"],
@@ -1489,143 +1522,72 @@ class AutoPlayerApp:
             justify="center",
             font=("Segoe UI", 9, "bold"),
         )
-        self.sync_offset_spin.pack(side="right", padx=(4, 4))
+        self.sync_offset_spin.pack(side="right")
         self.sync_offset_spin.bind("<FocusOut>", lambda _e: self._on_offset_change())
         self.sync_offset_spin.bind("<Return>", lambda _e: self._on_offset_change())
         self.sync_offset_spin.bind("<KeyRelease>", lambda _e: self._sync_offset_from_var())
 
-        self.sync_offset_minus = CuteButton(
-            off_row,
-            text="-20",
-            command=lambda: self._nudge_offset(-20),
-            bg_color=THEME["card_inner"],
-            hover_color=THEME["gold_hover"],
-            fg_color=ink,
-            border_color=THEME["border"],
-            parent_bg=card_bg,
-            width=40,
-            height=24,
-            radius=12,
-            font=("Segoe UI", 8, "bold"),
-        )
-        self.sync_offset_minus.pack(side="right")
-
-        # Row 4: Duet multi-track shared timing checkbox + subtle hint
-        self.sync_duet_var = tk.BooleanVar(value=self.sync_duet_timing)
-        self.sync_duet_cb = tk.Checkbutton(
-            self.sync_frame,
-            text=self._t("sync_duet_opt"),
-            variable=self.sync_duet_var,
-            command=self._on_sync_duet_change,
-            bg=card_bg,
-            fg=ink,
-            selectcolor=THEME["card_inner"],
-            activebackground=card_bg,
-            activeforeground=ink,
-            font=("Segoe UI", 8),
-            cursor="hand2",
-            bd=0,
-            highlightthickness=0,
-        )
-        self.sync_duet_cb.pack(anchor="w", pady=(2, 2))
-
-        self.sync_hint_label = tk.Label(
-            self.sync_frame,
-            text=self._t("sync_hint"),
-            bg=card_bg,
-            fg=muted,
-            font=("Segoe UI", 7),
-            anchor="w",
-            justify="left",
-            wraplength=350,
-        )
-        self.sync_hint_label.pack(fill="x", pady=(2, 0))
-
         self._refresh_sync_slot_labels()
         self._update_sync_custom_visibility()
 
-        # ── Collapsible Advanced Container (Hidden by default) ──────────────
+        # ── Collapsible Settings Drawer (Clean, grouped, zero bloat) ────────
         self.adv_frame = CuteCard(self.root, bg=card_bg, padx=12, pady=10)
 
-        # 1. Play Mode
-        self.mode_title_label = tk.Label(
-            self.adv_frame,
-            text=self._t("play_mode"),
-            bg=card_bg,
-            fg=ink,
-            font=("Segoe UI", 9, "bold"),
-        )
-        self.mode_title_label.pack(anchor="w")
+        # Group 1: Music (Track, Transpose, Speed, Sustain + Humanize)
+        trow = tk.Frame(self.adv_frame, bg=card_bg)
+        trow.pack(fill="x", pady=(0, 6))
 
-        self.mode_var = tk.StringVar(value="key")
-        mrow = tk.Frame(self.adv_frame, bg=card_bg)
-        mrow.pack(fill="x", pady=(4, 0))
-
-        self.mode_key_rb = tk.Radiobutton(
-            mrow,
-            text=self._t("mode_key"),
-            variable=self.mode_var,
-            value="key",
-            bg=card_bg,
-            fg=ink,
-            selectcolor=THEME["card_inner"],
-            activebackground=card_bg,
-            activeforeground=ink,
-            font=("Segoe UI", 9),
-            cursor="hand2",
-            bd=0,
-            highlightthickness=0,
-        )
-        self.mode_key_rb.pack(side="left")
-
-        self.mode_click_rb = tk.Radiobutton(
-            mrow,
-            text=self._t("mode_click"),
-            variable=self.mode_var,
-            value="click",
-            bg=card_bg,
-            fg=ink,
-            selectcolor=THEME["card_inner"],
-            activebackground=card_bg,
-            activeforeground=ink,
-            font=("Segoe UI", 9),
-            cursor="hand2",
-            bd=0,
-            highlightthickness=0,
-        )
-        self.mode_click_rb.pack(side="left", padx=(14, 0))
-
-        crow = tk.Frame(self.adv_frame, bg=card_bg)
-        crow.pack(fill="x", pady=(6, 8))
-
-        self.cal_btn = CuteButton(
-            crow,
-            text=self._t("cal_btn"),
-            command=self.start_calibration,
-            bg_color=THEME["card_inner"],
-            hover_color=THEME["gold_hover"],
-            fg_color=ink,
-            border_color=THEME["border"],
-            parent_bg=card_bg,
-            width=150,
-            height=28,
-            radius=14,
-            font=("Segoe UI", 8, "bold"),
-        )
-        self.cal_btn.pack(side="left")
-
-        self.cal_status = tk.Label(
-            crow,
-            text=self._cal_status_text(),
+        self.track_label = tk.Label(
+            trow,
+            text=self._t("midi_track"),
             bg=card_bg,
             fg=muted,
-            font=("Segoe UI", 8),
+            font=("Segoe UI", 8, "bold"),
+            width=10,
+            anchor="w",
         )
-        self.cal_status.pack(side="left", padx=(8, 0))
+        self.track_label.pack(side="left")
 
-        # 2. Speed Slider
+        self.track_var = tk.StringVar(value=self._t("no_midi"))
+        self.track_combo = ttk.Combobox(
+            trow,
+            textvariable=self.track_var,
+            state="disabled",
+            style="Cute.TCombobox",
+            width=26,
+        )
+        self.track_combo.pack(side="right", fill="x", expand=True, padx=(6, 0))
+        self.track_combo.bind("<<ComboboxSelected>>", lambda _e: self._reload_current_file())
+
+        trp_row = tk.Frame(self.adv_frame, bg=card_bg)
+        trp_row.pack(fill="x", pady=(0, 6))
+
+        self.transpose_label = tk.Label(
+            trp_row,
+            text=self._t("transpose_label"),
+            bg=card_bg,
+            fg=muted,
+            font=("Segoe UI", 8, "bold"),
+            width=10,
+            anchor="w",
+        )
+        self.transpose_label.pack(side="left")
+
+        self._transpose_choices: list[int | None] = [None] + list(range(-6, 6))
+        self.transpose_var = tk.StringVar()
+        self.transpose_combo = ttk.Combobox(
+            trp_row,
+            textvariable=self.transpose_var,
+            state="readonly",
+            style="Cute.TCombobox",
+            width=16,
+        )
+        self.transpose_combo.pack(side="right", fill="x", expand=True, padx=(6, 0))
+        self.transpose_combo.bind("<<ComboboxSelected>>", self._on_transpose_select)
+        self._refresh_transpose_combo()
+
         srow = tk.Frame(self.adv_frame, bg=card_bg)
-        srow.pack(fill="x", pady=(2, 4))
+        srow.pack(fill="x", pady=(2, 6))
 
         self.speed_var = tk.DoubleVar(value=1.0)
         self.speed_label = tk.Label(
@@ -1633,8 +1595,8 @@ class AutoPlayerApp:
             text=self._t("speed", v=1.0),
             bg=card_bg,
             fg=ink,
-            font=("Segoe UI", 9),
-            width=13,
+            font=("Segoe UI", 8, "bold"),
+            width=12,
             anchor="w",
         )
         self.speed_label.pack(side="left")
@@ -1648,11 +1610,11 @@ class AutoPlayerApp:
             command=self._on_speed_change,
             parent_bg=card_bg,
         )
-        self.speed_slider.pack(side="right", fill="x", expand=True, padx=(8, 0))
+        self.speed_slider.pack(side="right", fill="x", expand=True, padx=(6, 0))
 
-        # 2b. Musical Feel (Sustain & Humanize)
+        # Side-by-side Sustain & Humanize checkboxes
         frow = tk.Frame(self.adv_frame, bg=card_bg)
-        frow.pack(fill="x", pady=(4, 4))
+        frow.pack(fill="x", pady=(0, 6))
 
         self.sustain_var = tk.BooleanVar(value=self.sustain_enabled)
         self.sustain_cb = tk.Checkbutton(
@@ -1670,7 +1632,7 @@ class AutoPlayerApp:
             bd=0,
             highlightthickness=0,
         )
-        self.sustain_cb.pack(anchor="w")
+        self.sustain_cb.pack(side="left")
 
         self.humanize_var = tk.BooleanVar(value=self.humanize_enabled)
         self.humanize_cb = tk.Checkbutton(
@@ -1688,24 +1650,105 @@ class AutoPlayerApp:
             bd=0,
             highlightthickness=0,
         )
-        self.humanize_cb.pack(anchor="w", pady=(2, 0))
+        self.humanize_cb.pack(side="left", padx=(18, 0))
 
-        # 3. Countdown Delay
-        drow = tk.Frame(self.adv_frame, bg=card_bg)
-        drow.pack(fill="x", pady=(4, 4))
+        # Hairline divider
+        tk.Frame(self.adv_frame, bg=THEME["border"], height=1).pack(fill="x", pady=(2, 8))
+
+        # Group 2: Playback (Input mode + conditional Calibrate + Countdown)
+        mrow = tk.Frame(self.adv_frame, bg=card_bg)
+        mrow.pack(fill="x", pady=(0, 6))
+
+        self.mode_title_label = tk.Label(
+            mrow,
+            text=self._t("play_mode"),
+            bg=card_bg,
+            fg=muted,
+            font=("Segoe UI", 8, "bold"),
+            width=10,
+            anchor="w",
+        )
+        self.mode_title_label.pack(side="left")
+
+        self.mode_var = tk.StringVar(value="key")
+        self.mode_key_rb = tk.Radiobutton(
+            mrow,
+            text=self._t("mode_key"),
+            variable=self.mode_var,
+            value="key",
+            command=self._on_input_mode_change,
+            bg=card_bg,
+            fg=ink,
+            selectcolor=THEME["card_inner"],
+            activebackground=card_bg,
+            activeforeground=ink,
+            font=("Segoe UI", 8),
+            cursor="hand2",
+            bd=0,
+            highlightthickness=0,
+        )
+        self.mode_key_rb.pack(side="left", padx=(4, 0))
+
+        self.mode_click_rb = tk.Radiobutton(
+            mrow,
+            text=self._t("mode_click"),
+            variable=self.mode_var,
+            value="click",
+            command=self._on_input_mode_change,
+            bg=card_bg,
+            fg=ink,
+            selectcolor=THEME["card_inner"],
+            activebackground=card_bg,
+            activeforeground=ink,
+            font=("Segoe UI", 8),
+            cursor="hand2",
+            bd=0,
+            highlightthickness=0,
+        )
+        self.mode_click_rb.pack(side="left", padx=(12, 0))
+
+        # Calibration row: ONLY shown when "Click 7 notes" is selected!
+        self.cal_row = tk.Frame(self.adv_frame, bg=card_bg)
+        self.cal_btn = CuteButton(
+            self.cal_row,
+            text=self._t("cal_btn"),
+            command=self.start_calibration,
+            bg_color=THEME["card_inner"],
+            hover_color=THEME["gold_hover"],
+            fg_color=ink,
+            border_color=THEME["border"],
+            parent_bg=card_bg,
+            width=130,
+            height=26,
+            radius=13,
+            font=("Segoe UI", 8, "bold"),
+        )
+        self.cal_btn.pack(side="left")
+
+        self.cal_status = tk.Label(
+            self.cal_row,
+            text=self._cal_status_text(),
+            bg=card_bg,
+            fg=muted,
+            font=("Segoe UI", 8),
+        )
+        self.cal_status.pack(side="left", padx=(8, 0))
+
+        self.delay_row = tk.Frame(self.adv_frame, bg=card_bg)
+        self.delay_row.pack(fill="x", pady=(0, 6))
 
         self.delay_label = tk.Label(
-            drow,
+            self.delay_row,
             text=self._t("delay"),
             bg=card_bg,
             fg=muted,
-            font=("Segoe UI", 9),
+            font=("Segoe UI", 8, "bold"),
         )
         self.delay_label.pack(side="left")
 
         self.delay_var = tk.IntVar(value=3)
         tk.Spinbox(
-            drow,
+            self.delay_row,
             from_=0,
             to=10,
             textvariable=self.delay_var,
@@ -1718,158 +1761,9 @@ class AutoPlayerApp:
             font=("Segoe UI", 9, "bold"),
         ).pack(side="right")
 
-        # 4. MIDI Track Selector
-        trow = tk.Frame(self.adv_frame, bg=card_bg)
-        trow.pack(fill="x", pady=(4, 4))
-
-        self.track_label = tk.Label(
-            trow,
-            text=self._t("midi_track"),
-            bg=card_bg,
-            fg=muted,
-            font=("Segoe UI", 9),
-        )
-        self.track_label.pack(side="left")
-
-        self.track_var = tk.StringVar(value=self._t("no_midi"))
-        self.track_combo = ttk.Combobox(
-            trow,
-            textvariable=self.track_var,
-            state="disabled",
-            style="Cute.TCombobox",
-            width=26,
-        )
-        self.track_combo.pack(side="right", fill="x", expand=True, padx=(8, 0))
-        self.track_combo.bind("<<ComboboxSelected>>", lambda _e: self._reload_current_file())
-
-        # 4b. Transpose (Key Shift) & Smart Melody Filter
-        trp_row = tk.Frame(self.adv_frame, bg=card_bg)
-        trp_row.pack(fill="x", pady=(4, 2))
-
-        self.transpose_label = tk.Label(
-            trp_row,
-            text=self._t("transpose_label"),
-            bg=card_bg,
-            fg=muted,
-            font=("Segoe UI", 9),
-        )
-        self.transpose_label.pack(side="left")
-
-        self.transpose_plus_btn = CuteButton(
-            trp_row,
-            text="+1",
-            command=lambda: self._nudge_transpose(1),
-            bg_color=THEME["card_inner"],
-            hover_color=THEME["gold_hover"],
-            fg_color=ink,
-            border_color=THEME["border"],
-            parent_bg=card_bg,
-            width=32,
-            height=24,
-            radius=12,
-            font=("Segoe UI", 8, "bold"),
-        )
-        self.transpose_plus_btn.pack(side="right")
-
-        self.transpose_minus_btn = CuteButton(
-            trp_row,
-            text="-1",
-            command=lambda: self._nudge_transpose(-1),
-            bg_color=THEME["card_inner"],
-            hover_color=THEME["gold_hover"],
-            fg_color=ink,
-            border_color=THEME["border"],
-            parent_bg=card_bg,
-            width=32,
-            height=24,
-            radius=12,
-            font=("Segoe UI", 8, "bold"),
-        )
-        self.transpose_minus_btn.pack(side="right", padx=(4, 4))
-
-        self._transpose_choices: list[int | None] = [None] + list(range(-6, 6))
-        self.transpose_var = tk.StringVar()
-        self.transpose_combo = ttk.Combobox(
-            trp_row,
-            textvariable=self.transpose_var,
-            state="readonly",
-            style="Cute.TCombobox",
-            width=13,
-        )
-        self.transpose_combo.pack(side="right", fill="x", expand=True, padx=(8, 0))
-        self.transpose_combo.bind("<<ComboboxSelected>>", self._on_transpose_select)
-        self._refresh_transpose_combo()
-
-        self.melody_only_var = tk.BooleanVar(value=self.melody_only_enabled)
-        self.melody_only_cb = tk.Checkbutton(
-            self.adv_frame,
-            text=self._t("melody_filter_opt"),
-            variable=self.melody_only_var,
-            command=self._on_melody_filter_change,
-            bg=card_bg,
-            fg=ink,
-            selectcolor=THEME["card_inner"],
-            activebackground=card_bg,
-            activeforeground=ink,
-            font=("Segoe UI", 8),
-            cursor="hand2",
-            bd=0,
-            highlightthickness=0,
-        )
-        self.melody_only_cb.pack(anchor="w", pady=(2, 2))
-
-        # 5. Auto-Focus Game Window
-        af_frame = tk.Frame(self.adv_frame, bg=card_bg)
-        af_frame.pack(fill="x", pady=(4, 2))
-
-        self.auto_focus_var = tk.BooleanVar(value=self.auto_focus_game)
-        self.auto_focus_cb = tk.Checkbutton(
-            af_frame,
-            text=self._t("auto_focus_opt"),
-            variable=self.auto_focus_var,
-            command=self._on_autofocus_change,
-            bg=card_bg,
-            fg=ink,
-            selectcolor=THEME["card_inner"],
-            activebackground=card_bg,
-            activeforeground=ink,
-            font=("Segoe UI", 8, "bold"),
-            cursor="hand2",
-            bd=0,
-            highlightthickness=0,
-        )
-        self.auto_focus_cb.pack(anchor="w")
-
-        gw_row = tk.Frame(af_frame, bg=card_bg)
-        gw_row.pack(fill="x", pady=(3, 2))
-
-        self.game_window_label = tk.Label(
-            gw_row,
-            text=self._t("game_window_label"),
-            bg=card_bg,
-            fg=muted,
-            font=("Segoe UI", 8),
-        )
-        self.game_window_label.pack(side="left")
-
-        self.game_window_var = tk.StringVar(value=self.game_window_filter)
-        self.game_window_entry = tk.Entry(
-            gw_row,
-            textvariable=self.game_window_var,
-            bg=THEME["card_inner"],
-            fg=ink,
-            relief="flat",
-            font=("Segoe UI", 8),
-            highlightbackground=THEME["border"],
-            highlightthickness=1,
-        )
-        self.game_window_entry.pack(side="right", fill="x", expand=True, padx=(8, 0))
-        self.game_window_entry.bind("<FocusOut>", lambda _e: self._on_autofocus_change())
-        self.game_window_entry.bind("<Return>", lambda _e: self._on_autofocus_change())
-
-        # 6. Admin Badge + Version / Check Updates
+        # Compact Footer: Admin status (left) + Clickable Version / Check Update (right)
         footer_row = tk.Frame(self.adv_frame, bg=card_bg)
-        footer_row.pack(fill="x", pady=(6, 0))
+        footer_row.pack(fill="x", pady=(2, 0))
 
         admin_col = "#3E6B27" if is_admin() else "#9C6514"
         self.admin_label = tk.Label(
@@ -1884,41 +1778,16 @@ class AutoPlayerApp:
 
         self.version_label = tk.Label(
             footer_row,
-            text=f"v{APP_VERSION}",
+            text=f"v{APP_VERSION} ↻",
             bg=card_bg,
             fg=muted,
             font=("Segoe UI", 8, "bold"),
+            cursor="hand2",
         )
-        self.version_label.pack(side="right", padx=(6, 0))
-
-        upd_row = tk.Frame(self.adv_frame, bg=card_bg)
-        upd_row.pack(fill="x", pady=(4, 0))
-
-        self.check_update_btn = CuteButton(
-            upd_row,
-            text=self._t("check_update_btn"),
-            command=lambda: self._check_update_async(silent=False),
-            bg_color=THEME["card_inner"],
-            hover_color=THEME["gold_hover"],
-            fg_color=ink,
-            border_color=THEME["border"],
-            parent_bg=card_bg,
-            width=142,
-            height=26,
-            radius=13,
-            font=("Segoe UI", 8, "bold"),
-        )
-        self.check_update_btn.pack(side="left")
-
-        self.update_status_label = tk.Label(
-            upd_row,
-            text="",
-            bg=card_bg,
-            fg=muted,
-            font=("Segoe UI", 8),
-            anchor="w",
-        )
-        self.update_status_label.pack(side="left", padx=(8, 0), fill="x", expand=True)
+        self.version_label.pack(side="right")
+        self.version_label.bind("<Button-1>", lambda _e: self._check_update_async(silent=False))
+        self.version_label.bind("<Enter>", lambda _e: self.version_label.config(fg=ink))
+        self.version_label.bind("<Leave>", lambda _e: self.version_label.config(fg=muted))
 
     def _toggle_language(self) -> None:
         idx = LANG_ORDER.index(self.lang) if self.lang in LANG_ORDER else 0
@@ -1928,12 +1797,11 @@ class AutoPlayerApp:
 
     def _apply_language(self) -> None:
         self.root.title(self._t("title"))
-        self.lang_btn.set_text(f"🌐 {LANG_BADGES.get(self.lang, self.lang.upper())}")
+        self.lang_btn.set_text(LANG_BADGES.get(self.lang, self.lang.upper()))
         self.pin_btn.set_text(self._t("pin_on" if self.topmost_var.get() else "pin_off"))
         self.choose_btn.set_text(self._t("choose_btn"))
         self.library_label.config(text=self._t("library_label"))
-        if self.library_combo.current() < 0:
-            self.library_var.set(self._t("library_hint") if self._builtin_files else self._t("no_builtin"))
+        self._refresh_library_combo()
 
         if not self.file_path:
             self.file_label.config(text=self._t("no_file"))
@@ -1959,8 +1827,6 @@ class AutoPlayerApp:
         self.sync_slot_label.config(text=self._t("sync_slot_label"))
         self._refresh_sync_slot_labels()
         self.sync_offset_label.config(text=self._t("sync_offset_label"))
-        self.sync_duet_cb.config(text=self._t("sync_duet_opt"))
-        self.sync_hint_label.config(text=self._t("sync_hint"))
         self._update_ntp_status_label()
 
         self.mode_title_label.config(text=self._t("play_mode"))
@@ -1981,11 +1847,7 @@ class AutoPlayerApp:
                 self.track_combo.current(sel_cur)
         self.transpose_label.config(text=self._t("transpose_label"))
         self._refresh_transpose_combo()
-        self.melody_only_cb.config(text=self._t("melody_filter_opt"))
-        self.auto_focus_cb.config(text=self._t("auto_focus_opt"))
-        self.game_window_label.config(text=self._t("game_window_label"))
         self.admin_label.config(text=self._t("admin_ok" if is_admin() else "admin_warn"))
-        self.check_update_btn.set_text(self._t("check_update_btn"))
         self.update_action_btn.set_text(self._t("update_btn"))
         if self.available_update is not None:
             self.update_banner_label.config(text=self._t("update_avail", tag=self.available_update.tag))
@@ -2006,6 +1868,14 @@ class AutoPlayerApp:
 
     def _sync_toggle_text(self) -> str:
         if self.sync_enabled:
+            arrow = "▾" if self.sync_open else "▸"
+            if self.sync_slot == "custom":
+                target = self.sync_custom_var.get().strip() if hasattr(self, "sync_custom_var") else ""
+            else:
+                slot_ts = self.ntp_clock.next_slot(int(self.sync_slot), min_lead_sec=4.0)
+                target = format_clock_hms(slot_ts)
+            if target:
+                return f"⏱ Sync · {target}  {arrow}"
             return self._t("sync_on_open" if self.sync_open else "sync_on_closed")
         return self._t("sync_open" if self.sync_open else "sync_closed")
 
@@ -2027,15 +1897,22 @@ class AutoPlayerApp:
             self.adv_frame.pack(fill="x", padx=16, pady=(0, 14))
         self._fit_window()
 
+    def _ensure_sync_clock_running(self) -> None:
+        if self._sync_clock_job is None and (self.sync_open or self.sync_enabled):
+            self._tick_sync_clock()
+
     def _toggle_sync_panel(self) -> None:
         self.sync_open = not self.sync_open
+        if self.sync_open and self.advanced_open:
+            self.advanced_open = False
+            self.adv_toggle_btn.set_text(self._t("adv_closed"))
         self._refresh_sync_toggle_style()
         self._repack_panels()
         if self.sync_open:
             if not self.ntp_clock.is_synced and not self.ntp_clock.is_syncing:
                 self._trigger_ntp_sync()
-            self._tick_sync_clock()
-        elif self._sync_clock_job is not None:
+            self._ensure_sync_clock_running()
+        elif not self.sync_enabled and self._sync_clock_job is not None:
             try:
                 self.root.after_cancel(self._sync_clock_job)
             except Exception:
@@ -2046,8 +1923,16 @@ class AutoPlayerApp:
         self.sync_enabled = bool(self.sync_enable_var.get())
         self._save_config()
         self._refresh_sync_toggle_style()
-        if self.sync_enabled and not self.ntp_clock.is_synced and not self.ntp_clock.is_syncing:
-            self._trigger_ntp_sync()
+        if self.sync_enabled:
+            if not self.ntp_clock.is_synced and not self.ntp_clock.is_syncing:
+                self._trigger_ntp_sync()
+            self._ensure_sync_clock_running()
+        elif not self.sync_open and self._sync_clock_job is not None:
+            try:
+                self.root.after_cancel(self._sync_clock_job)
+            except Exception:
+                pass
+            self._sync_clock_job = None
         if self.file_path and not self.is_playing:
             self._reload_current_file()
 
@@ -2152,27 +2037,45 @@ class AutoPlayerApp:
         threading.Thread(target=_worker, daemon=True).start()
 
     def _tick_sync_clock(self) -> None:
-        if not self.sync_open:
+        if not (self.sync_open or self.sync_enabled):
             self._sync_clock_job = None
             return
         now_ts = self.ntp_clock.now()
-        self.sync_clock_label.config(text=f"🕒 {format_clock_hms(now_ts)}")
-        if self.sync_slot != "custom":
-            slot_ts = self.ntp_clock.next_slot(int(self.sync_slot), min_lead_sec=4.0)
-            self.sync_target_preview.config(text=f"→ {format_clock_hms(slot_ts)}")
-        self._sync_clock_job = self.root.after(250, self._tick_sync_clock)
+        if self.sync_open:
+            self.sync_clock_label.config(text=format_clock_hms(now_ts))
+            if self.sync_slot != "custom":
+                slot_ts = self.ntp_clock.next_slot(int(self.sync_slot), min_lead_sec=4.0)
+                self.sync_target_preview.config(text=f"→ {format_clock_hms(slot_ts)}")
+        if self.sync_enabled:
+            new_txt = self._sync_toggle_text()
+            if self.sync_toggle_btn._text != new_txt:
+                self.sync_toggle_btn.set_text(new_txt)
+        interval_ms = 250 if self.sync_open else 500
+        self._sync_clock_job = self.root.after(interval_ms, self._tick_sync_clock)
 
     def _toggle_advanced(self) -> None:
         self.advanced_open = not self.advanced_open
+        if self.advanced_open and self.sync_open:
+            self.sync_open = False
+            self._refresh_sync_toggle_style()
+            if not self.sync_enabled and self._sync_clock_job is not None:
+                try:
+                    self.root.after_cancel(self._sync_clock_job)
+                except Exception:
+                    pass
+                self._sync_clock_job = None
         self.adv_toggle_btn.set_text(self._t("adv_open" if self.advanced_open else "adv_closed"))
         self._repack_panels()
 
-    def _on_autofocus_change(self) -> None:
-        self.auto_focus_game = bool(self.auto_focus_var.get())
-        kw = self.game_window_var.get().strip()
-        if kw:
-            self.game_window_filter = kw
-        self._save_config()
+    def _on_input_mode_change(self) -> None:
+        if self.mode_var.get() == "click":
+            if not self.cal_row.winfo_manager():
+                self.cal_row.pack(fill="x", pady=(0, 6), before=self.delay_row)
+        else:
+            if self.cal_row.winfo_manager():
+                self.cal_row.pack_forget()
+        if self.advanced_open:
+            self._fit_window()
 
     def _show_update_banner(self, release: ReleaseInfo) -> None:
         self.available_update = release
@@ -2187,7 +2090,7 @@ class AutoPlayerApp:
             return
         self.is_checking_update = True
         if not silent:
-            self.update_status_label.config(text=self._t("checking_update"), fg=THEME["gold_text"])
+            self.version_label.config(text=self._t("checking_update"), fg=THEME["gold_text"])
 
         def _worker() -> None:
             rel: ReleaseInfo | None = None
@@ -2201,19 +2104,15 @@ class AutoPlayerApp:
                 self.is_checking_update = False
                 if rel is not None:
                     self._show_update_banner(rel)
-                    self.update_status_label.config(
-                        text=self._t("update_avail", tag=rel.tag),
-                        fg="#3E6B27",
-                    )
+                    self.version_label.config(text=f"v{APP_VERSION} ↻", fg=THEME["muted"])
                 elif err:
                     if not silent:
-                        self.update_status_label.config(text=self._t("update_check_err"), fg="#9C6514")
+                        self.version_label.config(text=self._t("update_check_err"), fg="#9C6514")
+                        self.root.after(2500, lambda: self.version_label.config(text=f"v{APP_VERSION} ↻", fg=THEME["muted"]))
                 else:
                     if not silent:
-                        self.update_status_label.config(
-                            text=self._t("up_to_date", ver=APP_VERSION),
-                            fg="#3E6B27",
-                        )
+                        self.version_label.config(text=self._t("up_to_date"), fg="#3E6B27")
+                        self.root.after(2500, lambda: self.version_label.config(text=f"v{APP_VERSION} ↻", fg=THEME["muted"]))
 
             try:
                 self.root.after(0, _done)
@@ -2308,9 +2207,60 @@ class AutoPlayerApp:
                 files[display] = os.path.join(MIDI_DIR, fname)
         return files
 
+    def _refresh_library_combo(self, selected_path: str | None = None) -> None:
+        self._library_map = {}
+        builtin_norm = {os.path.normcase(os.path.abspath(p)) for p in self._builtin_files.values()}
+
+        # Recent user-uploaded files first (if they still exist and aren't duplicates of built-ins)
+        clean_recent: list[str] = []
+        for p in self.recent_files:
+            if not os.path.exists(p):
+                continue
+            norm = os.path.normcase(os.path.abspath(p))
+            if norm in builtin_norm or norm in {os.path.normcase(os.path.abspath(x)) for x in clean_recent}:
+                continue
+            clean_recent.append(p)
+            base = os.path.splitext(os.path.basename(p))[0]
+            label = f"↻ {base}"
+            if label in self._library_map:
+                label = f"↻ {base} ({os.path.basename(os.path.dirname(p))})"
+            self._library_map[label] = p
+        self.recent_files = clean_recent[:8]
+
+        for display, p in self._builtin_files.items():
+            self._library_map[f"★ {display}"] = p
+
+        vals = list(self._library_map.keys())
+        self.library_combo["values"] = vals
+        self.library_combo.config(state="readonly" if vals else "disabled")
+
+        target_p = selected_path or self.file_path
+        matched_lbl = ""
+        if target_p:
+            tnorm = os.path.normcase(os.path.abspath(target_p))
+            for lbl, p in self._library_map.items():
+                if os.path.normcase(os.path.abspath(p)) == tnorm:
+                    matched_lbl = lbl
+                    break
+        if matched_lbl:
+            self.library_var.set(matched_lbl)
+        else:
+            self.library_var.set(self._t("library_hint") if vals else self._t("no_builtin"))
+
+    def _record_recent_file(self, path: str) -> None:
+        abs_p = os.path.abspath(path)
+        self.last_file = abs_p
+        norm = os.path.normcase(abs_p)
+        self.recent_files = [abs_p] + [
+            p for p in self.recent_files if os.path.normcase(os.path.abspath(p)) != norm and os.path.exists(p)
+        ]
+        self.recent_files = self.recent_files[:8]
+        self._save_config()
+        self._refresh_library_combo(selected_path=abs_p)
+
     def _on_library_select(self, _event=None) -> None:
         key = self.library_var.get()
-        path = self._builtin_files.get(key)
+        path = self._library_map.get(key)
         if path and os.path.exists(path):
             self._load_midi_file(path)
 
@@ -2327,10 +2277,9 @@ class AutoPlayerApp:
             messagebox.showwarning(self._t("notice"), self._t("only_midi"))
             return
 
-        self.library_combo.set(self._t("library_hint") if self._builtin_files else self._t("no_builtin"))
         self._load_midi_file(path)
 
-    def _load_midi_file(self, path: str) -> None:
+    def _load_midi_file(self, path: str, save_recent: bool = True) -> None:
         self.stop_play()
         self.file_path = path
         name = os.path.basename(path)
@@ -2373,6 +2322,10 @@ class AutoPlayerApp:
             messagebox.showerror(self._t("err_read"), str(e))
             return
 
+        if save_recent:
+            self._record_recent_file(path)
+        else:
+            self._refresh_library_combo(selected_path=path)
         self._reload_current_file()
 
     @staticmethod
@@ -2437,11 +2390,12 @@ class AutoPlayerApp:
         try:
             sel = self.track_combo.current()
             t_idx = self.tracks[sel]["index"] if 0 <= sel < len(self.tracks) else None
-            preserve_timing = bool(self.sync_enabled and self.sync_duet_timing)
+            # When Sync (Duet) is enabled, automatically preserve shared timing & key across tracks
+            preserve_timing = bool(self.sync_enabled)
             self.notes, self.detected_shift = parse_midi_detailed(
                 self.file_path,
                 track_index=t_idx,
-                melody_only=self.melody_only_enabled,
+                melody_only=True,
                 transpose_override=self.transpose_override,
                 preserve_song_timing=preserve_timing,
             )
@@ -2469,6 +2423,7 @@ class AutoPlayerApp:
             return
         self.calibrating = True
         self.mode_var.set("click")
+        self._on_input_mode_change()
         threading.Thread(target=self._calibrate_worker, daemon=True).start()
 
     def _calibrate_worker(self) -> None:
@@ -2542,6 +2497,7 @@ class AutoPlayerApp:
         self.is_playing = False
         self.stop_preview()
         self.progress.set(0)
+        self.note_bar.set_active(None)
         self.play_btn.set_text(self._t("play_btn"))
         self.stop_btn.set_enabled(False)
         if self.notes:
@@ -2826,6 +2782,7 @@ class AutoPlayerApp:
                     time.sleep(min(rem, 0.008))
 
                 _release_active()
+                self.root.after(0, lambda: self.note_bar.set_active(None))
 
             self._set_status(self._t("finished"), "", "done")
         finally:
@@ -2841,10 +2798,12 @@ class AutoPlayerApp:
             self.root.after(0, self._on_play_finished)
 
     def _on_play_finished(self) -> None:
+        self.note_bar.set_active(None)
         self.play_btn.set_text(self._t("play_btn"))
         self.stop_btn.set_enabled(False)
 
     def _update_progress(self, pct: float, key: str, idx: int, total: int, timer_txt: str = "") -> None:
+        self.note_bar.set_active(key)
         self.progress.set(pct)
         self._apply_status(self._t("hitting", key=key, idx=idx, total=total, pct=pct), timer_txt, "active")
 
@@ -2878,7 +2837,14 @@ class AutoPlayerApp:
 
 
 def main() -> None:
+    global _DPI_SCALE
+    _enable_dpi_awareness()
     root = tk.Tk()
+    try:
+        dpi = root.winfo_fpixels("1i")
+        _DPI_SCALE = max(1.0, min(2.0, dpi / 96.0))
+    except Exception:
+        _DPI_SCALE = 1.0
     AutoPlayerApp(root)
     root.mainloop()
 
