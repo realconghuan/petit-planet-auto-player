@@ -162,59 +162,99 @@ def download_release_asset(
         raise
 
 
-def launch_windows_self_update(new_exe_path: str) -> None:
+def launch_windows_self_update(new_exe_path: str, elevate: bool = True) -> None:
     """
-    Spawn a detached hidden batch helper that waits for the current .exe to exit,
-    replaces it with `new_exe_path`, relaunches the updated .exe, and cleans itself up.
+    Spawn a detached hidden PowerShell helper that:
+    1. Waits for BOTH the Python process PID and its PyInstaller --onefile parent bootloader PID to exit.
+    2. Atomically replaces the current .exe with `new_exe_path` (with retries while AV/bootloader releases locks).
+    3. Removes the temporary downloaded file so no duplicate .exe is left behind.
+    4. Relaunches the updated .exe with Administrator privileges (`-Verb RunAs`).
+    5. Deletes its own temporary .ps1 helper script.
     """
     if not can_self_update_windows():
         raise RuntimeError("Self-update is only available in packaged Windows .exe builds.")
 
     cur_exe = os.path.abspath(sys.executable)
     new_exe = os.path.abspath(new_exe_path)
-    pid = os.getpid()
+    child_pid = os.getpid()
+    parent_pid = os.getppid()
 
-    bat_fd, bat_path = tempfile.mkstemp(prefix=f"pp_update_{pid}_", suffix=".bat")
-    os.close(bat_fd)
+    ps_fd, ps_path = tempfile.mkstemp(prefix=f"pp_update_{child_pid}_", suffix=".ps1")
+    os.close(ps_fd)
 
-    # Escape percent signs for batch safety
-    cur_safe = cur_exe.replace("%", "%%")
-    new_safe = new_exe.replace("%", "%%")
+    # Escape single quotes for PowerShell single-quoted string literals
+    cur_ps = cur_exe.replace("'", "''")
+    new_ps = new_exe.replace("'", "''")
+    self_ps = ps_path.replace("'", "''")
+    verb_arg = " -Verb RunAs" if elevate else ""
 
     script = (
-        "@echo off\r\n"
-        "setlocal\r\n"
-        f"set PID={pid}\r\n"
-        "set /a TRIES=0\r\n"
-        ":waitloop\r\n"
-        'tasklist /FI "PID eq %PID%" 2>NUL | find /I "%PID%" >NUL\r\n'
-        "if not errorlevel 1 (\r\n"
-        "  set /a TRIES+=1\r\n"
-        "  if %TRIES% LSS 40 (\r\n"
-        "    ping 127.0.0.1 -n 2 >NUL\r\n"
-        "    goto waitloop\r\n"
-        "  )\r\n"
-        ")\r\n"
-        "set /a MVTRIES=0\r\n"
-        ":moveloop\r\n"
-        f'move /Y "{new_safe}" "{cur_safe}" >NUL 2>&1\r\n'
-        "if errorlevel 1 (\r\n"
-        "  set /a MVTRIES+=1\r\n"
-        "  if %MVTRIES% LSS 15 (\r\n"
-        "    ping 127.0.0.1 -n 2 >NUL\r\n"
-        "    goto moveloop\r\n"
-        "  )\r\n"
-        ")\r\n"
-        f'start "" "{cur_safe}"\r\n'
-        'del "%~f0" >NUL 2>&1\r\n'
+        "$ErrorActionPreference = 'SilentlyContinue'\r\n"
+        f"$cur = '{cur_ps}'\r\n"
+        f"$new = '{new_ps}'\r\n"
+        f"$self = '{self_ps}'\r\n"
+        f"$pids = @({child_pid}, {parent_pid}) | Where-Object {{ $_ -gt 0 }} | Select-Object -Unique\r\n"
+        "$curName = [System.IO.Path]::GetFileNameWithoutExtension($cur)\r\n"
+        "\r\n"
+        "# Wait up to 30s for both Python worker and PyInstaller bootloader parent to exit\r\n"
+        "for ($i = 0; $i -lt 120; $i++) {\r\n"
+        "    $alive = $false\r\n"
+        "    foreach ($p in $pids) {\r\n"
+        "        $proc = Get-Process -Id $p -ErrorAction SilentlyContinue\r\n"
+        "        if ($proc -and ($proc.ProcessName -eq $curName -or $p -eq " + str(child_pid) + ")) {\r\n"
+        "            $alive = $true\r\n"
+        "        }\r\n"
+        "    }\r\n"
+        "    if (-not $alive) { break }\r\n"
+        "    Start-Sleep -Milliseconds 250\r\n"
+        "}\r\n"
+        "Start-Sleep -Milliseconds 350\r\n"
+        "\r\n"
+        "# Replace old .exe with new .exe cleanly (retry up to 20s in case bootloader/AV holds a brief lock)\r\n"
+        "$replaced = $false\r\n"
+        "for ($i = 0; $i -lt 40; $i++) {\r\n"
+        "    try {\r\n"
+        "        Copy-Item -LiteralPath $new -Destination $cur -Force -ErrorAction Stop\r\n"
+        "        $replaced = $true\r\n"
+        "        break\r\n"
+        "    } catch {\r\n"
+        "        Start-Sleep -Milliseconds 500\r\n"
+        "    }\r\n"
+        "}\r\n"
+        "\r\n"
+        "if ($replaced) {\r\n"
+        "    Remove-Item -LiteralPath $new -Force -ErrorAction SilentlyContinue\r\n"
+        "    $launchTarget = $cur\r\n"
+        "} else {\r\n"
+        "    $launchTarget = $new\r\n"
+        "}\r\n"
+        "\r\n"
+        "# Relaunch updated app as Administrator\r\n"
+        "try {\r\n"
+        f"    Start-Process -FilePath $launchTarget -WorkingDirectory ([System.IO.Path]::GetDirectoryName($launchTarget)){verb_arg}\r\n"
+        "} catch {\r\n"
+        "    Start-Process -FilePath $launchTarget -WorkingDirectory ([System.IO.Path]::GetDirectoryName($launchTarget))\r\n"
+        "}\r\n"
+        "\r\n"
+        "Remove-Item -LiteralPath $self -Force -ErrorAction SilentlyContinue\r\n"
     )
 
-    with open(bat_path, "w", encoding="mbcs", errors="replace") as f:
+    with open(ps_path, "w", encoding="utf-8-sig") as f:
         f.write(script)
 
     creationflags = 0x08000000 | 0x00000008  # CREATE_NO_WINDOW | DETACHED_PROCESS
     subprocess.Popen(
-        ["cmd.exe", "/c", bat_path],
+        [
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-WindowStyle",
+            "Hidden",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            ps_path,
+        ],
         creationflags=creationflags,
         close_fds=True,
     )

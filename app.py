@@ -7,6 +7,7 @@ import ctypes
 import json
 import os
 import sys
+import tempfile
 import threading
 import time
 import tkinter as tk
@@ -2141,8 +2142,8 @@ class AutoPlayerApp:
         self.play_btn.set_enabled(False)
         self._apply_status(self._t("updating_dl", tag=rel.tag, pct=0.0), "0%", "active")
 
-        exe_dir = os.path.dirname(os.path.abspath(sys.executable))
-        dest_path = os.path.join(exe_dir, f"PetitPlanet-MidiPlayer-{rel.tag}.exe")
+        tmp_dir = tempfile.gettempdir()
+        dest_path = os.path.join(tmp_dir, f"PetitPlanet-MidiPlayer-{rel.tag}-{os.getpid()}.exe")
 
         def _worker() -> None:
             try:
@@ -2165,9 +2166,9 @@ class AutoPlayerApp:
                     self.root.after(0, lambda: self._apply_status(self._t("updating_restart"), "100%", "done"))
                 except Exception:
                     pass
-                launch_windows_self_update(dest_path)
+                launch_windows_self_update(dest_path, elevate=True)
                 try:
-                    self.root.after(300, self._on_close)
+                    self.root.after(150, self._on_close)
                 except Exception:
                     pass
             except Exception as e:

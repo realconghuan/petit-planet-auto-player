@@ -63,5 +63,6 @@ else:
         upx_exclude=[],
         runtime_tmpdir=None,
         console=False,
+        uac_admin=True,
         icon="assets/icon.ico",
     )
